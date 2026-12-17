@@ -33,7 +33,6 @@ export async function weeklyReport(env: Env, now = Math.floor(Date.now() / 1000)
   const devs = await top("SELECT CASE WHEN meta LIKE '%|m' THEN 'スマホ' ELSE 'PC' END AS k, COUNT(*) AS n FROM logs WHERE type='view' AND at >= ? GROUP BY k ORDER BY n DESC");
   const ctry = await top("SELECT COALESCE(country,'不明') AS k, COUNT(*) AS n FROM reqlog WHERE at >= ? GROUP BY k ORDER BY n DESC LIMIT 5");
   const e5 = (await env.DB.prepare('SELECT COUNT(*) AS n FROM reqlog WHERE at >= ? AND status >= 500').bind(w0).first<{ n: number }>())?.n ?? 0;
-  const list = (l: Array<{ k: string; n: number }>) => (l.length ? l.map((x) => `${x.k} ${x.n}`).join(' / ') : 'なし');
 
   // 数字から言える気づき(簡単なルール)。くわしい分析は Claude に「週次レポートを分析して」と頼む
   const hints: string[] = [];
@@ -45,24 +44,39 @@ export async function weeklyReport(env: Env, now = Math.floor(Date.now() / 1000)
   if (e5 > 0) hints.push(`サイトのエラー${e5}回。「アクセス」タブを確認`);
   if (!hints.length) hints.push('大きな問題はありません');
 
+  // メール本文(スマホで折り返さず1画面に収まる短い文。記号はなるべく使わない)
+  const md = (sec: number) => { const [, m, d] = jst(sec).split('-'); return `${Number(m)}月${Number(d)}日`; };
+  const change = (a: number, b: number, unit: string) => (a === b ? '前週と同じです' : a > b ? `前週より${a - b}${unit}増えました` : `前週より${b - a}${unit}減りました`);
+  const top3 = (l: Array<{ k: string; n: number }>) => (l.length ? l.slice(0, 3).map((x) => `${x.k}が${x.n}回`).join('、') : 'まだありません');
   const text = [
-    `幹事ワリカン 週次レポート(${jst(now - 7 * DAY)}〜${jst(now)})`,
-    '※自分の端末(集計から外した端末)は含みません。( )内は前の週との差',
+    '幹事ワリカン 週次レポート',
+    `${md(now - 7 * DAY)}から${md(now)}までの様子です。`,
+    '自分の端末は数えていません。',
     '',
-    `■ 閲覧: ${v.n}回・${v.d}台(${diff(v.d, vp.d)}台)`,
-    `■ 計算: ${c.n}回・${c.d}台(${diff(c.d, cp.d)}台)`,
-    `■ 新規登録: ${reg.n}人(${diff(reg.n, regp.n)})・記録: ${sv.n}件・リンククリック: ${cl.n}回`,
-    `■ よく見られたページ: ${list(pages)}`,
-    `■ 流入元: ${list(refs)}`,
-    `■ 端末: ${list(devs)}`,
-    `■ 国・地域(APIアクセス): ${list(ctry)}`,
-    `■ サイト側のエラー: ${e5}回`,
+    `閲覧は${v.n}回、${v.d}台でした。`,
+    `${change(v.d, vp.d, '台')}。`,
+    `計算は${c.n}回、${c.d}台でした。`,
+    `${change(c.d, cp.d, '台')}。`,
+    `新規登録は${reg.n}人でした。`,
+    `${change(reg.n, regp.n, '人')}。`,
+    `記録は${sv.n}件でした。`,
+    `リンクのクリックは${cl.n}回でした。`,
+    `サイトのエラーは${e5}回でした。`,
     '',
-    '■ 気づき',
-    ...hints.map((h) => `・${h}`),
+    'よく見られたページは次の通りです。',
+    `${top3(pages)}。`,
+    '来た元は次の通りです。',
+    `${top3(refs)}。`,
+    '端末は次の通りです。',
+    `${top3(devs)}。`,
+    'アクセスの多い国と地域は次の通りです。',
+    `${top3(ctry)}。`,
     '',
-    '広告(AdSense)の収益は Google AdSense の管理画面で確認してください(規約上サイト側では計測しません)。',
-    '管理画面: https://kanji-warikan.pages.dev/admin/',
+    '気づき',
+    ...hints.map((h) => h.replace(/。$/, '') + '。'),
+    '',
+    '管理画面はこちらです。',
+    'https://kanji-warikan.pages.dev/admin/',
   ].join('\n');
   return {
     text, views: v.n, calcs: c.n, hints, range: `${jst(now - 7 * DAY)}〜${jst(now)}`,

@@ -100,7 +100,7 @@ export async function mailHealth(env: Env, keepAlive: boolean): Promise<MailHeal
   if (enabled && keepAlive && env.ALERT_EMAIL && /@/.test(env.ALERT_EMAIL) && ((await last('weekly_report')) ?? 0) < now - 7 * DAY + 3600) {
     await logEvent(env, { type: 'weekly_report' });
     const r = await weeklyReport(env, now);
-    await sendMail(env, env.ALERT_EMAIL.trim(), `【幹事ワリカン】週次レポート(閲覧${r.views}回・計算${r.calcs}回)`, r.text);
+    await sendMail(env, env.ALERT_EMAIL.trim(), `【幹事ワリカン】週次レポート 閲覧${r.views}回 計算${r.calcs}回`, r.text);
   }
   return { enabled, daysLeft, expires: enabled ? env.MAIL_KEY_EXPIRES ?? null : null, lastOk, lastFail: lf, alert };
 }

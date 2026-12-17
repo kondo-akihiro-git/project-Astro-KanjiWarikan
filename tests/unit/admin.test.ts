@@ -134,3 +134,19 @@ describe('要対応のお知らせ', () => {
     expect(logs).toContain('mail_alert');
   });
 });
+
+describe('週次レポートの本文', () => {
+  it('短い日本語の文で、記号の羅列を使わない', async () => {
+    const { weeklyReport } = await import('../../functions/_lib/report');
+    const rows = (q: string) => (/GROUP BY path/.test(q) ? [{ k: '/', n: 300 }, { k: '/faq/', n: 20 }] : []);
+    const DB = { prepare: (q: string) => ({ bind: (...v: unknown[]) => ({
+      first: async () => ({ n: Number(v[2]) > 1e9 && Number(v[1]) < 1e9 ? 10 : 424, d: 22 }),
+      all: async () => ({ results: rows(q) }),
+    }) }) };
+    const r = await weeklyReport({ DB: DB as never }, 1_800_000_000);
+    expect(r.text).toContain('閲覧は424回、22台でした。');
+    expect(r.text).toContain('/が300回、/faq/が20回。');
+    expect(r.text).toContain('https://kanji-warikan.pages.dev/admin/');
+    expect(r.text).not.toMatch(/AdSense|\s\/\s|[(（]|・|■/);
+  });
+});
