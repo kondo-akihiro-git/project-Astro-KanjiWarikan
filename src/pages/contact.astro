@@ -1,11 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="お問い合わせ｜幹事ワリカン" description="幹事ワリカンへのお問い合わせ方法。" path="/contact/" wide onlyJa>
-<article>
+<Base title="お問い合わせ｜幹事ワリカン" description="幹事ワリカンへのお問い合わせ方法。不具合・ご要望・記事の誤りの連絡先と、書いていただきたい内容をまとめています。" path="/contact/" wide onlyJa>
+<article class="doc">
 <h1>お問い合わせ</h1>
-<p>不具合のご報告・ご要望は、GitHubのIssueからお寄せください(GitHubアカウントが必要です)。</p>
-<p><a href="https://github.com/kondo-akihiro-git/project-Astro-KanjiWarikan/issues" rel="noopener">GitHub Issues を開く</a></p>
-<p>個人情報や実際の金額・参加者名などは書き込まないでください。</p>
+<p class="sub-lead">不具合、ご要望、記事の誤りのご指摘は、GitHubのIssueからお寄せください。</p>
+<div class="cards">
+<section class="sec"><h2>連絡の方法</h2>
+<p>お問い合わせは、公開のGitHubリポジトリのIssueで受け付けています(GitHubアカウントが必要です)。</p>
+<p><a class="cta" href="https://github.com/kondo-akihiro-git/project-Astro-KanjiWarikan/issues" rel="noopener">GitHub Issues を開く</a></p>
+<p>Issueは公開されます。メールアドレスなどの連絡先は書かなくてかまいません。返信はIssueの中で行います。個人運営のため、お返事までお時間をいただくことがあります。</p></section>
+<section class="sec"><h2>書いていただきたいこと</h2>
+<ul><li>不具合：使った端末(スマホ・PC)、ブラウザ、操作の手順、起きたこと。</li><li>計算の疑問：費用・人数・幹事の人数・割引・きざみなど、入れた条件と、期待した結果。</li><li>記事の誤り：記事の題名、気になった文、正しいと考える情報の出典。</li><li>ご要望：どんな場面で困ったか。</li></ul></section>
+<section class="sec"><h2>書かないでください</h2>
+<p>参加者の名前、実際の金額の明細、パスワード、個人が特定できる情報は書き込まないでください。Issueは誰でも読めます。</p></section>
+<section class="sec"><h2>あわせて読むページ</h2>
+<p>よくある疑問は<a href="/faq/">よくある質問</a>、使い方は<a href="/guide/">使い方</a>、計算の手順は<a href="/guide/calculation/">計算方法</a>にまとめています。データの扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p></section>
+</div>
 </article>
 </Base>

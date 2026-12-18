@@ -53,7 +53,7 @@ const moreCur = CURRENCIES.filter((c) => !popCur.includes(c));
 {cf && <meta name="kw-cf" content={cf} />}
 {ads && <meta name="google-adsense-account" content={ads} />}
 {lang === 'ja' && <script is:inline src="/early.js"></script>}
-{ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads}`} crossorigin="anonymous"></script>}
+{ads && !noindex && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads}`} crossorigin="anonymous"></script>}
 </head>
 <body class={fit ? 'fit' : ''}>
 <header class="site"><div class="wrap">

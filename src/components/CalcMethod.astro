@@ -37,6 +37,8 @@ const f = (n: number) => t.cur + n.toLocaleString('en-US');
     <div class="stat"><span>{rl[2]}</span><b>{f(r.actualProfit)}</b></div>
   </div>
   </section>
+  <section class="sec"><h2>{c.stepsH}</h2><ol class="ex">{c.steps.map((x) => <li>{x.split('\n').map((line, i) => <>{i > 0 && <br />}{line}</>)}</li>)}</ol></section>
+  <section class="sec"><h2>{c.exH}</h2><ol class="ex">{c.exRows.map((x) => <li>{x}</li>)}</ol></section>
   <section class="sec"><h2>{c.noteH}</h2><ul class="notes">{c.notes.map((x, i) => <li>{i === 0 ? <b class="mk">{x}</b> : x}</li>)}</ul></section>
   </div>
   <p><a class="cta" href={localePath(lang, '/')}>{t.guidePage.tryIt}</a></p>
