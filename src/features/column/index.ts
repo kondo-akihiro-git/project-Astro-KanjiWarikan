@@ -13,6 +13,10 @@ import { JA_B2 } from './b2/ja';
 import { EN_B2 } from './b2/en';
 import { KO_B2 } from './b2/ko';
 import { ZH_B2 } from './b2/zh';
+import { JA_B3 } from './b3/ja';
+import { EN_B3 } from './b3/en';
+import { KO_B3 } from './b3/ko';
+import { ZH_B3 } from './b3/zh';
 import { EXTRA } from './extras';
 import { extraFigure, figure, type FigId, type Figure } from './figures';
 
@@ -24,8 +28,8 @@ export function anyFigure(key: string, lang: Lang): Figure {
 
 export const UPDATED = '2026-12-09';
 /** 記事ごとの「調べた日」。第2弾の記事は書いた日 */
-export const checkedOn = (slug: string) => ([...JA_B1, ...JA_B2].some((a) => a.slug === slug) ? '2026-12-18' : UPDATED);
-const JA_ALL: Article[] = [...ARTICLES_JA, ...JA_B1, ...JA_B2];
+export const checkedOn = (slug: string) => ([...JA_B1, ...JA_B2, ...JA_B3].some((a) => a.slug === slug) ? '2026-12-18' : UPDATED);
+const JA_ALL: Article[] = [...ARTICLES_JA, ...JA_B1, ...JA_B2, ...JA_B3];
 export const SLUGS = JA_ALL.map((a) => a.slug);
 export { GLOBAL_SLUGS };
 
@@ -58,9 +62,13 @@ export const RELATED: Record<string, string[]> = {
   'insyu-shuhensha': ['kyusei-alcohol', 'nomanai-hito', 'seinen-20sai'],
   'kyusei-alcohol': ['insyu-shuhensha', 'jun-arukoru', 'nomanai-hito'],
   'tabenokoshi-3010': ['enkai-cancel', 'bonenkai-kaihi', 'kanji-shukin-tips'],
+  'wbgt-event': ['bbq-shokuchudoku', 'enkai-cancel', 'tabenokoshi-3010'],
+  'bbq-shokuchudoku': ['wbgt-event', 'allergy-kanji', 'tabenokoshi-3010'],
+  'invoice-ryoshusho': ['ryoshusho-inshi', 'kaisha-nomikai-1man', 'bonenkai-zeikin'],
+  'allergy-kanji': ['bbq-shokuchudoku', 'nomanai-hito', 'kanji-shukin-tips'],
 };
 
-const TR: Partial<Record<Lang, Translation[]>> = { en: [...ARTICLES_EN, ...EN_B1, ...EN_B2], ko: [...ARTICLES_KO, ...KO_B1, ...KO_B2], zh: [...ARTICLES_ZH, ...ZH_B1, ...ZH_B2] };
+const TR: Partial<Record<Lang, Translation[]>> = { en: [...ARTICLES_EN, ...EN_B1, ...EN_B2, ...EN_B3], ko: [...ARTICLES_KO, ...KO_B1, ...KO_B2, ...KO_B3], zh: [...ARTICLES_ZH, ...ZH_B1, ...ZH_B2, ...ZH_B3] };
 
 const need = <T,>(v: T | undefined, lang: Lang, what: string): T => { if (v === undefined) throw new Error(`column: ${what} がありません(${lang})`); return v; };
 export const uiOf = (lang: Lang): ColUI => (lang in UI_CORE ? UI_CORE[lang as Core] : need(PACKS[lang]?.ui, lang, 'ui'));
