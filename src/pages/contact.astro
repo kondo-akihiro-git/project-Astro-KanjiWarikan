@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { mailHtml } from '../features/legal/site';
 ---
 <Base title="お問い合わせ｜幹事ワリカン" description="幹事ワリカンへのお問い合わせ方法。不具合・ご要望・記事の誤りの連絡先と、書いていただきたい内容をまとめています。" path="/contact/" wide>
 <article class="doc">
@@ -7,6 +8,7 @@ import Base from '../layouts/Base.astro';
 <p class="sub-lead">不具合、ご要望、記事の誤りのご指摘は、GitHubのIssueからお寄せください。</p>
 <div class="cards">
 <section class="sec"><h2>連絡の方法</h2>
+<p>メールでのお問い合わせ：<Fragment set:html={mailHtml()} />(返信にはお時間をいただくことがあります)</p>
 <p>お問い合わせは、公開のGitHubリポジトリのIssueで受け付けています(GitHubアカウントが必要です)。</p>
 <p><a class="cta" href="https://github.com/kondo-akihiro-git/project-Astro-KanjiWarikan/issues" rel="noopener">GitHub Issues を開く</a></p>
 <p>Issueは公開されます。メールアドレスなどの連絡先は書かなくてかまいません。返信はIssueの中で行います。個人運営のため、お返事までお時間をいただくことがあります。</p></section>
