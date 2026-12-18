@@ -4,6 +4,7 @@
  * 計算例の数字は本文と同じ前提で計算した値(100円単位は切り上げ)。
  */
 import type { Extra } from './figures';
+import { EXTRA_B1 } from './b1/extras';
 
 export const EXTRA: Record<string, Extra> = {
   // ---- 傾斜割り勘
@@ -280,3 +281,5 @@ export const EXTRA: Record<string, Extra> = {
     zh: ['通知里该写的内容。', '知道金额的理由，更容易获得认同。', '通知里要写的内容', '写明费用总额和人数', '如有组织者折扣，写明', '写明金额取整单位(如100日元)', '如有余额，写明用途'],
   } },
 };
+
+Object.assign(EXTRA, EXTRA_B1);

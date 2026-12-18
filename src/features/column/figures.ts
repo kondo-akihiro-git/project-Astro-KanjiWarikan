@@ -232,10 +232,12 @@ const flow = (s: S) => {
 };
 const bars = (s: S, v: number[], unit: string, hi: number) => {
   const max = Math.max(...v);
+  const maxW = Math.min(250, 548 - 258 - Math.max(...v.map((n) => `${n}${unit}`.length)) * 11);
   return W(50 + v.length * 48, tx(300, 28, s[0]!, B) + v.map((n, i) => {
     const y = 46 + i * 48;
-    const w = Math.max(4, Math.round((n / max) * 250));
-    return tx(20, y + 26, s[1 + i]!, 'font-size="16"') + `<rect x="250" y="${y}" width="${w}" height="34" rx="6" fill="${i === hi ? '#b45309' : P}"/>` + tx(258 + w, y + 24, `${n}${unit}`, 'font-size="17" font-weight="700"');
+    const label = `${n}${unit}`;
+    const w = Math.max(4, Math.round((n / max) * maxW));
+    return tx(20, y + 26, s[1 + i]!, 'font-size="16"') + `<rect x="250" y="${y}" width="${w}" height="34" rx="6" fill="${i === hi ? '#b45309' : P}"/>` + tx(258 + w, y + 24, label, 'font-size="17" font-weight="700"');
   }).join(''));
 };
 

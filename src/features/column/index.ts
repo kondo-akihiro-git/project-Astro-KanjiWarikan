@@ -5,6 +5,10 @@ import { ARTICLES_EN } from './articles.en';
 import { ARTICLES_KO } from './articles.ko';
 import { ARTICLES_ZH } from './articles.zh';
 import type { Article, ColUI, Translation } from './types';
+import { JA_B1 } from './b1/ja';
+import { EN_B1 } from './b1/en';
+import { KO_B1 } from './b1/ko';
+import { ZH_B1 } from './b1/zh';
 import { EXTRA } from './extras';
 import { extraFigure, figure, type FigId, type Figure } from './figures';
 
@@ -15,7 +19,10 @@ export function anyFigure(key: string, lang: Lang): Figure {
 }
 
 export const UPDATED = '2026-12-09';
-export const SLUGS = ARTICLES_JA.map((a) => a.slug);
+/** 記事ごとの「調べた日」。第2弾の記事は書いた日 */
+export const checkedOn = (slug: string) => (JA_B1.some((a) => a.slug === slug) ? '2026-12-18' : UPDATED);
+const JA_ALL: Article[] = [...ARTICLES_JA, ...JA_B1];
+export const SLUGS = JA_ALL.map((a) => a.slug);
 export { GLOBAL_SLUGS };
 
 /** 関連記事(slugのみ。見出しは各言語の記事から取る) */
@@ -41,9 +48,12 @@ export const RELATED: Record<string, string[]> = {
   'tatekae-jikou': ['kanji-shukin-tips', 'enkai-cancel', 'drive-warikan'],
   'seinen-20sai': ['nomanai-hito', 'jun-arukoru', 'bonenkai-kaihi'],
   'kaihi-takasugi': ['joshi-futan', 'keisha-warikan', 'bonenkai-kaihi'],
+  'shinshihei-shukin': ['kouka-20mai', 'cashless-hiritsu', 'kanji-shukin-tips'],
+  'ryoshusho-inshi': ['bonenkai-zeikin', 'kaisha-nomikai-1man', 'tatekae-jikou'],
+  'kaisha-nomikai-1man': ['ryoshusho-inshi', 'bonenkai-zeikin', 'bonenkai-kaihi'],
 };
 
-const TR: Partial<Record<Lang, Translation[]>> = { en: ARTICLES_EN, ko: ARTICLES_KO, zh: ARTICLES_ZH };
+const TR: Partial<Record<Lang, Translation[]>> = { en: [...ARTICLES_EN, ...EN_B1], ko: [...ARTICLES_KO, ...KO_B1], zh: [...ARTICLES_ZH, ...ZH_B1] };
 
 const need = <T,>(v: T | undefined, lang: Lang, what: string): T => { if (v === undefined) throw new Error(`column: ${what} がありません(${lang})`); return v; };
 export const uiOf = (lang: Lang): ColUI => (lang in UI_CORE ? UI_CORE[lang as Core] : need(PACKS[lang]?.ui, lang, 'ui'));
@@ -54,12 +64,12 @@ export const slugsFor = (lang: Lang) => SLUGS.filter((s) => hasSlug(lang, s));
 const SRC_NOTE_JA = '(英語)';
 
 export function getArticles(lang: Lang): Article[] {
-  if (lang === 'ja') return ARTICLES_JA.map((a) => ({ ...a, sources: a.sources.map((s) => (s.en ? { ...s, t: s.t + SRC_NOTE_JA } : s)) }));
+  if (lang === 'ja') return JA_ALL.map((a) => ({ ...a, sources: a.sources.map((s) => (s.en ? { ...s, t: s.t + SRC_NOTE_JA } : s)) }));
   const tr = TR[lang] ?? need(PACKS[lang], lang, 'pack').articles;
   const want = slugsFor(lang);
   if (tr.length !== want.length) throw new Error(`column ${lang}: 記事の数が ${tr.length} 本(必要 ${want.length} 本)`);
   return want.map((slug, i) => {
-    const ja = ARTICLES_JA.find((a) => a.slug === slug)!;
+    const ja = JA_ALL.find((a) => a.slug === slug)!;
     const t = tr[i];
     if (!t || t.slug !== slug) throw new Error(`column ${lang}: slug mismatch at ${i} (${slug})`);
     if (t.sources.length !== ja.sources.length) throw new Error(`column ${lang}/${slug}: sources count`);
