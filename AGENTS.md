@@ -8,5 +8,6 @@
 7. 実装を変えたら関連docsも更新する。
 8. 作業の最後に docs/HANDOFF.md の「日付ごとの記録」と「次にやること」を更新する。
 9. 点検結果・問題点・運用手順は docs/private/(非公開)に書き、公開リポジトリにはコミットしない。
-10. 作業の前に `gh issue list --state open`・`gh api repos/{owner}/{repo}/milestones`・`gh project list` で未完了Issue・マイルストーン・プロジェクトを確認する(projectは `gh auth refresh -s read:project` が必要)。
+10. 作業の前に `gh issue list --state open`・`gh project list` で未完了Issueとプロジェクトを確認する(projectは `gh auth refresh -s read:project` が必要)。
 11. 新しい課題・気づきは必ずIssueとして起票して溜める(放置・口頭のみにしない)。コミット・PRはそのIssueに紐づける(PR本文に `Closes #番号`)。
+12. GitHubのAchievements(実績バッジ)は、Issue起票・PRマージ・Co-Authored-Byつきコミットなど通常フローで取れるものを意識する。ただしバッジ目的の水増し(無意味なIssue・PRの量産、レビューなしの強行マージ)はしない。

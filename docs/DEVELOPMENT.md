@@ -10,7 +10,7 @@ npm run verify     # lint・型・単体テスト・ビルド・E2E
 スタック: Astro 7 + TypeScript / Cloudflare Pages Functions + D1 / Vitest / Playwright / GitHub Actions。
 
 ## ブランチ運用
-Issue(未完了Issueを先に確認・新課題は起票) → feature ブランチ → PR(`Closes #番号`) → CI(verify)成功 → main へマージで本番に自動デプロイ。
+Issue(未完了Issueを先に確認・新課題は起票。Achievementsの水増しはしない) → feature ブランチ → PR(`Closes #番号`) → CI(verify)成功 → main へマージで本番に自動デプロイ。
 
 CIの分数節約: 文書だけの変更ではCIが走らない。push前にローカルで `npm run verify` を通し、1PRにつきpushは原則1回。
 
