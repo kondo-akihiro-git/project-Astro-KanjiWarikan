@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { LEGAL, type LegalKey, type LegalLang } from '../features/legal/pages';
+import { mailHtml, OPERATOR } from '../features/legal/site';
 import { localePath, type Lang } from '../i18n';
 const { lang, k } = Astro.props as { lang: LegalLang; k: LegalKey };
 const d = LEGAL[lang][k];
-const fix = (h: string) => h.replace(/"@\//g, `"${localePath(lang as Lang, '/')}`);
+const fix = (h: string) => h.replace(/"@\//g, `"${localePath(lang as Lang, '/')}`).replaceAll('{{MAIL}}', mailHtml()).replaceAll('{{OP}}', OPERATOR[lang]!);
 ---
 <Base title={d.title} description={d.description} path={`/${k}/`} lang={lang} wide>
 <article class="doc">

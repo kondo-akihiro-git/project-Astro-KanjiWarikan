@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { mailHtml, OPERATOR } from '../features/legal/site';
 ---
 <Base title="運営者情報｜幹事ワリカン" description="幹事ワリカンの運営者情報。サイトの目的、記事の作り方と出典の確かめ方、訂正の受け付け、更新の方針をまとめています。" path="/about/" wide>
 <article class="doc">
@@ -7,7 +8,7 @@ import Base from '../layouts/Base.astro';
 <p class="sub-lead">幹事ワリカンは、飲み会やイベントの幹事さんが、お金の計算と説明で困らないようにするための無料のサービスです。</p>
 <div class="cards">
 <section class="sec"><h2>サービスの概要</h2>
-<ul><li>サービス名：幹事ワリカン</li><li>運営形態：個人運営(プログラムは<a href="https://github.com/kondo-akihiro-git/project-Astro-KanjiWarikan" rel="noopener">GitHubで公開</a>しています)</li><li>連絡先：<a href="/contact/">お問い合わせページ</a>をご覧ください</li><li>公開：2026年12月</li></ul>
+<ul><li>サービス名：幹事ワリカン</li><li>運営者：{OPERATOR.ja}</li><li>運営形態：個人運営(プログラムは<a href="https://github.com/kondo-akihiro-git/project-Astro-KanjiWarikan" rel="noopener">GitHubで公開</a>しています)</li><li>連絡先：<Fragment set:html={mailHtml()} />(<a href="/contact/">お問い合わせページ</a>)</li><li>公開：2026年12月</li></ul>
 <p>費用と人数を入れると、参加者1人の金額と幹事の金額を決めます。幹事が集めすぎていないかを、金額の倍率や幹事の利益で確かめられるのが特長です。使い方は<a href="/guide/">使い方</a>、計算の手順は<a href="/guide/calculation/">計算方法</a>で説明しています。</p></section>
 <section class="sec"><h2>なぜ作ったか</h2>
 <p>飲み会の幹事は、お店の予約から集金までを引き受けます。そのうえ、1人あたりの金額が割り切れないと、端数の扱いや「幹事は少し安くしてよいか」で悩みます。割り勘アプリは多くありますが、参加者に金額の理由をどう説明するかまで手伝うものは少ないと考え、金額の計算と、説明のための材料をそろえることを目的にしました。</p></section>
