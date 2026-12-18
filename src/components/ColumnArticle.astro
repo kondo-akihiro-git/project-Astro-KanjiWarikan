@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { anyFigure, getArticles, RELATED, UPDATED, uiOf, shortTitle, seoTitle } from '../features/column';
+import { anyFigure, checkedOn, getArticles, RELATED, uiOf, shortTitle, seoTitle } from '../features/column';
 import { HTML_LANG, localePath, type Lang } from '../i18n';
 const { lang, slug } = Astro.props as { lang: Lang; slug: string };
 const list = getArticles(lang);
@@ -17,7 +17,7 @@ const path = `/column/${slug}/`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[u.crumbHome, '/'], [u.crumbCol, '/column/'], [shortTitle(a.title), path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + localePath(lang, p) })) },
-  { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: HTML_LANG[lang], dateModified: UPDATED, datePublished: UPDATED, author: { '@type': 'Organization', name: u.brand } },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: HTML_LANG[lang], dateModified: checkedOn(a.slug), datePublished: checkedOn(a.slug), author: { '@type': 'Organization', name: u.brand } },
 ];
 ---
 <Base title={`${seoTitle(a.title)}｜${u.brand}`} description={a.description} path={path} lang={lang} wide jsonLd={jsonLd} ogImage={`/og/${a.slug}.png`}>
@@ -32,7 +32,7 @@ const jsonLd = [
 <section class="sec"><h2>{u.faq}</h2>{a.faq.map((f) => <p><strong>{f.q}</strong><br />{f.a}</p>)}</section>
 </div>
 <section class="src"><h2>{u.src}</h2><ul>{a.sources.map((s) => <li><a href={s.u} rel="noopener nofollow" target="_blank">{s.t}</a></li>)}</ul>
-<p>{u.checked(UPDATED)}</p></section>
+<p>{u.checked(checkedOn(a.slug))}</p></section>
 <nav class="more" aria-label={u.more}><h2>{u.more}</h2><ul>{rel.map((r) => <li><a href={localePath(lang, `/column/${r.slug}/`)}>{shortTitle(r.title)}</a></li>)}</ul></nav>
 <p class="links"><a class="cta" href={localePath(lang, '/')}>{u.use}</a> <a href={localePath(lang, '/column/')}>{u.all}</a> <a href={localePath(lang, '/faq/')}>{u.faq}</a></p>
 </article>
