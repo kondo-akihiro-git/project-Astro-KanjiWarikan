@@ -28,7 +28,7 @@ export const TRUST_PATHS = ['/about/', '/contact/', '/privacy/', '/terms/'];
 export const langsFor = (path: string): readonly Lang[] => {
   const m = /^\/column\/([^/]+)\/$/.exec(path);
   if (m) return (ARTICLE_LANGS as readonly Lang[]).filter((l) => hasSlug(l, m[1]!));
-  if (TRUST_PATHS.includes(path)) return ['ja', 'en', 'ko', 'zh'];
+  if (TRUST_PATHS.includes(path)) return LANGS;
   return /^\/(column|faq|guide)\//.test(path) ? ARTICLE_LANGS : LANGS;
 };
 

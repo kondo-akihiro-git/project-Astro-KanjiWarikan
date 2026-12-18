@@ -1,8 +1,9 @@
 ---
 import LegalPage from '../../components/LegalPage.astro';
+import { ARTICLE_LANGS, type Lang } from '../../i18n';
 export function getStaticPaths() {
-  return ['en', 'ko', 'zh'].map((lang) => ({ params: { lang } }));
+  return ARTICLE_LANGS.filter((l) => l !== 'ja').map((lang) => ({ params: { lang } }));
 }
 const { lang } = Astro.params;
 ---
-<LegalPage lang={lang as 'en' | 'ko' | 'zh'} k="terms" />
+<LegalPage lang={lang as Lang} k="terms" />
