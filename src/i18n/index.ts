@@ -22,10 +22,13 @@ export const LANG_NAME: Record<Lang, string> = {
 /** 右から左に書く言語 */
 export const RTL: readonly Lang[] = ['ar'];
 export const CORE_LANGS: readonly Lang[] = ['en', 'ja', 'zh', 'ko'];
+/** 運営者情報・お問い合わせ・プライバシー・利用規約(ja/en/ko/zh だけ) */
+export const TRUST_PATHS = ['/about/', '/contact/', '/privacy/', '/terms/'];
 /** そのパスのページがある言語(解説記事・FAQは記事のある言語だけ) */
 export const langsFor = (path: string): readonly Lang[] => {
   const m = /^\/column\/([^/]+)\/$/.exec(path);
   if (m) return (ARTICLE_LANGS as readonly Lang[]).filter((l) => hasSlug(l, m[1]!));
+  if (TRUST_PATHS.includes(path)) return ['ja', 'en', 'ko', 'zh'];
   return /^\/(column|faq|guide)\//.test(path) ? ARTICLE_LANGS : LANGS;
 };
 

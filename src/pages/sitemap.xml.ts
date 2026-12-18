@@ -2,8 +2,8 @@ import type { APIRoute } from 'astro';
 import { SLUGS } from '../features/column';
 import { HTML_LANG, langsFor, localePath } from '../i18n';
 
-const localized = ['/', '/guide/', '/guide/calculation/', '/column/', '/faq/', ...SLUGS.map((s) => `/column/${s}/`)];
-const jaOnly = ['/guide/tips/', '/account/', '/about/', '/privacy/', '/terms/', '/contact/'];
+const localized = ['/', '/guide/', '/guide/calculation/', '/column/', '/faq/', '/about/', '/contact/', '/privacy/', '/terms/', ...SLUGS.map((s) => `/column/${s}/`)];
+const jaOnly = ['/guide/tips/', '/account/'];
 
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://kanji-warikan.pages.dev')).toString().replace(/\/$/, '');
