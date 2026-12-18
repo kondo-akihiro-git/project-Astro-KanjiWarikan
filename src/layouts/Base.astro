@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { DICTS } from '../i18n/dicts';
 import { uiOf } from '../features/column';
-import { ARTICLE_LANGS, CORE_LANGS, HTML_LANG, LANGS, LANG_NAME, RTL, langsFor, localePath, type Lang } from '../i18n';
+import { ARTICLE_LANGS, CORE_ART, CORE_LANGS, HTML_LANG, LANGS, LANG_NAME, RTL, langsFor, localePath, type Lang } from '../i18n';
 import { CURRENCIES, LANG_CUR, LANG_CURS, sym } from '../features/calculator/currency';
 
 interface Props {
@@ -24,6 +24,9 @@ const gv = ['AoEmsKFsAd-FHkbbAF0NOKjwHImCEhoqSzOSyYuX-44', 'SVH0kY5G6MOikMpagynB
 const guideHref = localePath(lang, '/guide/');
 const calcHref = localePath(lang, '/guide/calculation/');
 const m = t.menu;
+const core = CORE_ART.includes(lang);
+const tl = (p: string) => (core ? localePath(lang, p) : localePath('en', p));
+const trust = [['about', '/about/'], ['privacy', '/privacy/'], ['terms', '/terms/'], ['contact', '/contact/']] as const;
 const cur0 = LANG_CUR[lang]!;
 const popCur = LANG_CURS[lang] ?? [cur0];
 const moreCur = CURRENCIES.filter((c) => !popCur.includes(c));
@@ -74,7 +77,7 @@ const moreCur = CURRENCIES.filter((c) => !popCur.includes(c));
 <script>import '../scripts/measure.ts';</script>
 <footer class="site">
   <p class="langs">{quick.map((l) => <a href={hrefOf(l)} hreflang={HTML_LANG[l]} aria-current={l === lang ? 'true' : undefined}>{LANG_NAME[l]}</a>)}<span id="foot-near"></span></p>
-  <p><a href="/about/">{t.nav.about}{t.nav.jaOnly}</a><a href="/privacy/">{t.nav.privacy}{t.nav.jaOnly}</a><a href="/terms/">{t.nav.terms}{t.nav.jaOnly}</a><a href="/contact/">{t.nav.contact}{t.nav.jaOnly}</a></p>
+  <p>{trust.map(([k, p]) => <a href={tl(p)}>{t.nav[k]}{core ? '' : ' (EN)'}</a>)}</p>
   <p>{lang === 'ja' && <a href="/guide/tips/">{t.nav.tips}</a>}{hasCol && <a href={localePath(lang, '/column/')}>{uiOf(lang).footer}</a>}</p>
 </footer>
 </body>
