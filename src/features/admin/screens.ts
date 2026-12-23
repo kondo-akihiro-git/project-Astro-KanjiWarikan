@@ -23,7 +23,7 @@ export const SCREENS: Screen[] = [
   { id: 'calc', title: '計算方法', path: '/guide/calculation/', note: '金額が決まるまでの流れと計算例。', group: 'header' },
   { id: 'account', title: 'マイページ', path: '/account/', note: 'ログイン・登録、記録した飲み会、集計、初期設定、アカウント。', group: 'header' },
   { id: 'lang', title: 'ほかの言語のトップ', path: '/en/', note: '言語メニューから。英語など19言語(各言語に使い方・計算方法・記事・よくある質問)。', group: 'header' },
-  { id: 'column', title: '解説記事', path: '/column/', note: '解説記事21本(図・計算例・出典つき)。記事ページは /column/記事名/。', group: 'footer' },
+  { id: 'column', title: '解説記事', path: '/column/', note: '解説記事31本(図・計算例・出典つき)。記事ページは /column/記事名/。', group: 'footer' },
   { id: 'faq', title: 'よくある質問', path: '/faq/', note: 'ツールと記事のよくある質問。', group: 'footer' },
   { id: 'tips', title: '飲み会代の決め方', path: '/guide/tips/', note: '飲み会代の決め方の解説(日本語のみ)。', group: 'footer' },
   { id: 'about', title: '運営者情報', path: '/about/', note: '運営者と連絡先。', group: 'footer' },

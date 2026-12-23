@@ -117,12 +117,13 @@ test('破損したlocalStorageでも動く', async ({ page }) => {
   await expect(page.locator('#r-guest')).not.toHaveText('…');
 });
 
-test('多言語: en/ko/zh が表示され hreflang がある', async ({ page }) => {
+test('多言語: en/ko/zh が表示され、検索の対象からは外れている', async ({ page }) => {
   for (const [p, lang, text] of [['/en/', 'en', 'Calculate'], ['/ko/', 'ko', '계산하기'], ['/zh/', 'zh-Hans', '计算']] as const) {
     await page.goto(p);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('#gotxt')).toHaveText(text);
-    await expect(page.locator('link[hreflang="ja"]')).toHaveCount(1);
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(0);
   }
   await page.goto('/en/');
   await page.fill('#people', '10'); // 既定は5人。例の数字は10人で計算
@@ -280,14 +281,13 @@ test('解説記事: 一覧から記事を開け、FAQの構造化データとサ
   expect(sm).toContain('/column/keisha-warikan/');
 });
 
-test('解説記事・FAQ: 英韓中でも記事と構造化データがあり、hreflangとサイトマップに載る', async ({ page, request }) => {
+test('解説記事・FAQ: 英韓中でも記事と構造化データがあり、サイトマップには日本語だけが載る', async ({ page, request }) => {
   const sm = await (await request.get('/sitemap.xml')).text();
   for (const [p, h1] of [['/en', 'Tiered'], ['/ko', '차등'], ['/zh', '差额']] as const) {
     await page.goto(`${p}/column/keisha-warikan/`);
     await expect(page.locator('h1')).toContainText(h1);
     expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('FAQPage');
-    await expect(page.locator('link[rel="alternate"][hreflang="ja"]')).toHaveAttribute('href', /\/column\/keisha-warikan\/$/);
-    expect(sm).toContain(`${p}/column/keisha-warikan/`);
+    expect(sm).not.toContain(`${p}/column/keisha-warikan/`);
     await page.goto(`${p}/faq/`);
     expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('FAQPage');
   }
@@ -310,17 +310,11 @@ test('追加言語: 20言語の切替・通貨が使え、アラビア語は右�
   await page.fill('#people', '10'); // 既定は5人。例の数字は10人で計算
   await page.fill('#expense', '3000000'); await page.fill('#people', '10'); await page.click('#go');
   await expect(page.locator('#r-guest')).toContainText('₫');
-  const sm = await (await request.get('/sitemap.xml')).text();
-  expect(sm).toContain('/th/</loc>');
-  expect(sm).toContain('/ar/</loc>');
-  expect(sm).toContain('/ar/column/');
   expect((await request.get('/ar/column/')).status()).toBe(200);
   await page.goto('/ar/column/keisha-warikan/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('main svg').first()).toBeVisible();
-  await page.goto('/zh-tw/');
-  await expect(page.locator('link[rel="alternate"][hreflang="zh-Hant"]')).toHaveCount(1);
-  await expect(page.locator('link[rel="alternate"][hreflang="th"]')).toHaveCount(1);
+  expect((await request.get('/zh-tw/')).status()).toBe(200);
 });
 
 test('追加言語の記事(es): 日本の制度に依存しない記事だけがあり、ない記事へはリンクしない', async ({ page, request }) => {
@@ -329,13 +323,7 @@ test('追加言語の記事(es): 日本の制度に依存しない記事だけ�
   await expect(page.locator('main section.sec, .sec')).toHaveCount(10);
   await page.goto('/es/column/keisha-warikan/');
   await expect(page.locator('h1')).toContainText('escalonada');
-  await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
   expect((await request.get('/es/column/bonenkai-zeikin/')).status()).toBe(404);
-  await page.goto('/column/bonenkai-zeikin/');
-  await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(0);
-  const sm = await (await request.get('/sitemap.xml')).text();
-  expect(sm).toContain('/es/column/keisha-warikan/');
-  expect(sm).not.toContain('/es/column/bonenkai-zeikin/');
   await page.goto('/es/guide/');
   await expect(page.locator('.bubble .bub-n')).toContainText('Paso');
 });
@@ -387,4 +375,27 @@ test('Googleログイン: 未設定ならボタンを出さず、直接開いて
   await page.goto('/account/');
   await expect(page.locator('#auth-form')).toBeVisible();
   await expect(page.locator('#g-box')).toBeHidden();
+});
+
+test('検索と広告の対象: 日本語の中身のあるページだけ', async ({ request }) => {
+  const sm = await (await request.get('/sitemap.xml')).text();
+  const locs = [...sm.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]!);
+  expect(locs.length).toBeGreaterThan(30);
+  expect(locs.filter((l) => /^\/[a-z]{2,3}(-tw)?\//.test(l) && !/^\/faq\//.test(l))).toEqual([]);
+  expect(locs).not.toContain('/account/');
+  expect(locs).not.toContain('/column/wbgt-event/');
+  for (const l of locs) expect(await (await request.get(l)).text(), l).not.toContain('content="noindex"');
+  for (const p of ['/account/', '/en/', '/th/column/keisha-warikan/', '/column/wbgt-event/', '/contact/', '/privacy/', '/terms/'])
+    expect(await (await request.get(p)).text(), p).not.toContain('adsbygoogle.js');
+});
+
+test('トップと記事に早見表があり、画面からはみ出さない', async ({ page }) => {
+  for (const p of ['/', '/en/', '/column/keisha-warikan/', '/column/joshi-futan/', '/column/hasuu-shori/']) {
+    await page.goto(p);
+    await expect(page.locator('.tbl table')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(0);
+    expect(await page.locator('.tbl').evaluate((e) => e.scrollWidth - e.clientWidth), `${p} 表`).toBeLessThanOrEqual(0);
+  }
+  await page.goto('/');
+  await expect(page.locator('.home-info h2').first()).toContainText('幹事ワリカンでできること');
 });

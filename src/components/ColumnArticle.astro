@@ -1,5 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import DataTable from './DataTable.astro';
+import { TABLES_DATE, tableOf } from '../features/column/tables';
+import { OPERATOR } from '../features/legal/site';
+import { DICTS } from '../i18n/dicts';
 import { anyFigure, checkedOn, getArticles, RELATED, uiOf, shortTitle, seoTitle } from '../features/column';
 import { HTML_LANG, localePath, type Lang } from '../i18n';
 const { lang, slug } = Astro.props as { lang: Lang; slug: string };
@@ -9,6 +13,8 @@ const u = uiOf(lang);
 const fig = anyFigure(a.fig, lang);
 const sfig = (k?: string) => (k ? anyFigure(k, lang) : null);
 const rel = (RELATED[slug] ?? []).map((s) => list.find((x) => x.slug === s)).filter((x): x is NonNullable<typeof x> => !!x);
+const tbl = tableOf(slug, lang);
+const op = OPERATOR[lang] ?? OPERATOR.en!;
 const base = 'https://kanji-warikan.pages.dev';
 // 冒頭の1文(記事の要点)は黄色の線で目立たせる
 const lm = a.lead.match(/^(.+?[。．.!?！？])(\s*)([\s\S]*)$/);
@@ -17,15 +23,17 @@ const path = `/column/${slug}/`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[u.crumbHome, '/'], [u.crumbCol, '/column/'], [shortTitle(a.title), path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + localePath(lang, p) })) },
-  { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: HTML_LANG[lang], dateModified: checkedOn(a.slug), datePublished: checkedOn(a.slug), author: { '@type': 'Organization', name: u.brand } },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, inLanguage: HTML_LANG[lang], dateModified: tbl ? TABLES_DATE : checkedOn(a.slug), datePublished: checkedOn(a.slug), author: { '@type': 'Organization', name: u.brand, url: base + localePath(lang, '/about/') } },
 ];
 ---
 <Base title={`${seoTitle(a.title)}｜${u.brand}`} description={a.description} path={path} lang={lang} wide jsonLd={jsonLd} ogImage={`/og/${a.slug}.png`}>
 <article class="doc column">
 <nav class="crumb" aria-label={u.crumbLabel}><a href={localePath(lang, '/')}>{u.crumbHome}</a> › <a href={localePath(lang, '/column/')}>{u.crumbCol}</a></nav>
 <h1>{a.title}</h1>
+<p class="byline"><a href={localePath(lang, '/about/')}>{DICTS[lang].nav.about}: {op}</a> · <time datetime={checkedOn(slug)}>{checkedOn(slug)}</time></p>
 <p class="sub-lead"><span class="mk">{leadKey}</span>{leadRest}</p>
 <figure class="fig"><div role="img" aria-label={fig.alt} set:html={fig.svg} /><figcaption>{fig.caption}</figcaption></figure>
+{tbl && <section class="sec"><h2>{shortTitle(tbl.caption).split(/[:：]/)[0]}</h2><DataTable t={tbl} /></section>}
 <div class="cards">
 {a.sections.map((s) => { const f = sfig(s.fig); return <section class="sec"><h2>{s.h}</h2>{s.p.map((t) => <p>{t}</p>)}{f && <figure class="fig"><div role="img" aria-label={f.alt} set:html={f.svg} /><figcaption>{f.caption}</figcaption></figure>}</section>; })}
 <section class="sec tip"><h2>{u.tips}</h2>{a.tips.map((t) => <p><strong class="mk">{t.h}</strong><br />{t.p}</p>)}</section>

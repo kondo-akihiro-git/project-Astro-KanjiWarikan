@@ -32,6 +32,13 @@ export const langsFor = (path: string): readonly Lang[] => {
   return /^\/(column|faq|guide)\//.test(path) ? ARTICLE_LANGS : LANGS;
 };
 
+/** 検索と広告の対象にする言語。ほかの言語のページは今までどおり見られるが、noindex・広告コードなし・サイトマップ外にする。
+ *  翻訳は独自の内容を増やさず、AdSense の「有用性の低いコンテンツ」の原因になりうるため(docs/DECISIONS.md)。 */
+export const INDEX_LANGS: readonly Lang[] = ['ja'];
+/** 割り勘・集金から離れ、公的資料の要約が中心の記事。読めるが、検索と広告の対象にしない */
+export const NOINDEX_SLUGS: readonly string[] = ['wbgt-event', 'bbq-shokuchudoku', 'allergy-kanji', 'kyusei-alcohol', 'insyu-shuhensha'];
+export const isIndexed = (lang: Lang, path: string) => INDEX_LANGS.includes(lang) && !NOINDEX_SLUGS.some((s) => path === `/column/${s}/`);
+
 export interface Dict {
   brand: string;
   title: string;

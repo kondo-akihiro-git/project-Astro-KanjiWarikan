@@ -2,18 +2,21 @@
 import '../styles/global.css';
 import { DICTS } from '../i18n/dicts';
 import { uiOf } from '../features/column';
-import { ARTICLE_LANGS, CORE_LANGS, HTML_LANG, LANGS, LANG_NAME, RTL, langsFor, localePath, type Lang } from '../i18n';
+import { ARTICLE_LANGS, CORE_LANGS, HTML_LANG, LANGS, LANG_NAME, RTL, isIndexed, langsFor, localePath, type Lang } from '../i18n';
 import { CURRENCIES, LANG_CUR, LANG_CURS, sym } from '../features/calculator/currency';
 
 interface Props {
   title: string; description: string; path: string; lang?: Lang; jsonLd?: object[];
-  noindex?: boolean; wide?: boolean; onlyJa?: boolean; fit?: boolean; ogImage?: string;
+  noindex?: boolean; noads?: boolean; wide?: boolean; onlyJa?: boolean; fit?: boolean; ogImage?: string;
 }
-const { title, description, path, lang = 'ja', jsonLd = [], noindex = false, wide = false, onlyJa = false, fit = false, ogImage = '/og.png' } = Astro.props;
+const { title, description, path, lang = 'ja', jsonLd = [], noindex: forceNoindex = false, noads = false, wide = false, onlyJa = false, fit = false, ogImage = '/og.png' } = Astro.props;
 const t = DICTS[lang];
 const site = (Astro.site ?? new URL('https://kanji-warikan.pages.dev')).toString().replace(/\/$/, '');
 const url = site + localePath(lang, path);
 const alts = onlyJa ? [] : langsFor(path);
+const noindex = forceNoindex || !isIndexed(lang, path);
+// hreflang は検索の対象になる言語だけ。1言語しかなければ出さない
+const hl = noindex ? [] : alts.filter((l) => isIndexed(l, path));
 const hasCol = (ARTICLE_LANGS as readonly string[]).includes(lang);
 // 言語切替の先: そのページがない言語(記事・FAQ)は、その言語のトップへ
 const hrefOf = (l: Lang) => localePath(l, alts.includes(l) ? path : '/');
@@ -39,8 +42,8 @@ const moreCur = CURRENCIES.filter((c) => !popCur.includes(c));
 <meta name="description" content={description} />
 <link rel="canonical" href={url} />
 {gv.map((c) => <meta name="google-site-verification" content={c} />)}
-{alts.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={site + localePath(l, path)} />)}
-{alts.length > 0 && <link rel="alternate" hreflang="x-default" href={site + localePath('ja', path)} />}
+{hl.length > 1 && hl.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={site + localePath(l, path)} />)}
+{hl.length > 1 && <link rel="alternate" hreflang="x-default" href={site + localePath('ja', path)} />}
 {noindex && <meta name="robots" content="noindex" />}
 <meta name="theme-color" content="#0f766e" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -55,7 +58,7 @@ const moreCur = CURRENCIES.filter((c) => !popCur.includes(c));
 {cf && <meta name="kw-cf" content={cf} />}
 {ads && <meta name="google-adsense-account" content={ads} />}
 {lang === 'ja' && <script is:inline src="/early.js"></script>}
-{ads && !noindex && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads}`} crossorigin="anonymous"></script>}
+{ads && !noindex && !noads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads}`} crossorigin="anonymous"></script>}
 </head>
 <body class={fit ? 'fit' : ''}>
 <header class="site"><div class="wrap">
