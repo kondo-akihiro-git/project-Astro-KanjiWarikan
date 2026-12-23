@@ -38,3 +38,8 @@
 
 ## CSP と AdSense(2026-12-08・オーナー承認済み)
 - AdSense の不正クリック対策(ep1.adtrafficquality.google)が CSP で止まっていたため、*.adtrafficquality.google と *.googlesyndication.com を script・connect・frame に追加し、AdSense が使う https://www.google.com の枠(frame)も許可(必要最小限)。
+
+## 検索と広告の対象を日本語に限定(2026-12-23)
+- 理由: AdSense で「有用性の低いコンテンツ」が続き、Search Console でも81ページが「クロール済み - インデックス未登録」。Google のスパムポリシーは、価値を足さない翻訳の大量公開を問題の例に挙げている。
+- 方法: `INDEX_LANGS` / `NOINDEX_SLUGS`(src/i18n/index.ts)で noindex・広告コードなし・サイトマップ外にする。ページは消さないので、利用者は今までどおり使える。
+- 広告コードを置かないページ: マイページ、お問い合わせ、プライバシー、利用規約、管理・確認系、404。

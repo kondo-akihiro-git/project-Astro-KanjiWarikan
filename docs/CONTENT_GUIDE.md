@@ -33,6 +33,7 @@
 1. `articles.ja.ts` の最後に記事を足す(`fig` と `sections[].fig` に `extras.ts` のキー)。
 2. `extras.ts` に図を足す(4言語。1行は日本語で約28字、英語で約55字まで)。
 3. 3つの翻訳ファイルの最後に、同じ順で訳を足す。
+   題材は割り勘・集金に直結するものだけ。早見表は `tables.ts` に足す(数字は計算ツールの処理で出す)。
 4. `index.ts` の `RELATED` に関連記事。
 5. `npm run verify` → `npm run build && node scripts/make-og.mjs` → はみ出し確認 → PR。
 6. docs/HANDOFF.md の記録を更新。

@@ -1,0 +1,99 @@
+---
+// トップページの計算の下に置く説明。できること・使い方・早見表・決めるときの目安・記事への案内。
+import DataTable from './DataTable.astro';
+import { tableOf } from '../features/column/tables';
+import { localePath, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+interface Info {
+  aboutH: string; about: string[]; stepsH: string; steps: string[]; exH: string; ex: string[];
+  tblH: string; tipsH: string; tips: [string, string, string, string][]; allH: string; all: string; list: string; guide: string; tipsPage?: string;
+}
+const T: Partial<Record<Lang, Info>> = {
+  ja: {
+    aboutH: '幹事ワリカンでできること',
+    about: [
+      '幹事ワリカンは、飲み会や歓送迎会、BBQの幹事のための割り勘計算です。費用と人数を入れると、参加者1人の金額と、幹事が払う金額が決まります。',
+      'ふつうの割り勘計算とちがうのは、幹事の割引や手間賃を入れても、集めたお金が足りなくならない金額を出すことです。参加者の金額が「費用÷人数」の何倍になったかも表示するので、集めすぎにも気づけます。',
+    ],
+    stepsH: '使い方は3ステップ',
+    steps: ['費用の合計と人数を入れます。費用はお店の合計金額(税込)、人数は幹事もふくめた全員の数です。', '幹事の割引と利益を選びます。使わないときは、どちらも0のままで計算できます。', '「計算する」を押すと、1人分の金額・集まるお金の合計・余る金額が出ます。'],
+    exH: '計算の例: 30,000円・10人で、幹事1人が無料',
+    ex: [
+      '30,000円を10人で割ると、1人3,000円です。幹事1人を無料にすると、払うのは9人。30,000円÷9人=約3,333円なので、100円単位に切り上げて1人3,400円になります。',
+      '集まるお金は3,400円×9人=30,600円で、600円余ります。参加者の金額は、3,000円の約1.13倍です。余ったお金の使い道は、集める前に決めておくと安心です。',
+    ],
+    tblH: '費用と人数の早見表',
+    tipsH: '試算でわかった、決めるときの目安',
+    tips: [
+      ['幹事を無料にするなら、10人以上の会で', '1人5,000円の会で幹事1人を無料にすると、ほかの人は5人の会で1,300円、10人の会で600円高くなります。少ない人数ほど負担が増えます。', 'bonenkai-kaihi', '忘年会・新年会の会費の決め方'],
+      ['端数は、四捨五入より切り上げ', '1人分を100円単位で四捨五入すると、およそ半分の場合でお金が足りなくなります。10人の会では、足りない額は平均250円でした。', 'hasuu-shori', '端数の決め方'],
+      ['上司が1.5倍払っても、下がるのは200円', '40,000円・10人の会で上司1人が1.5倍を払っても、ほかの人は1人200円しか安くなりません。', 'joshi-futan', '上司が多めに払う割合'],
+      ['幹事の利益は、費用の2割までが目安', '幹事も同じ金額を払う場合、利益が費用の2割を超えると、1人の金額が「費用÷人数」の1.2倍を超えます。', 'kaihi-takasugi', '会費が高すぎないか確かめる方法'],
+    ],
+    allH: 'もっとくわしく', all: '傾斜割り勘のやり方、集金のコツ、キャンセル料の分け方などを、出典と計算例つきでまとめています。', list: '解説記事の一覧', guide: '画面の使い方', tipsPage: '飲み会代の決め方',
+  },
+  en: {
+    aboutH: 'What this calculator does',
+    about: ['Kanji Warikan is a bill-splitting calculator for the person organizing a party or dinner (“kanji” in Japanese). Enter the total and the number of people to get the price per participant and for the organizer.', 'Unlike a simple division, it finds a price that never leaves you short, even with an organizer discount or fee. It also shows how many times the basic share people are paying, so you notice when you are collecting too much.'],
+    stepsH: 'How to use it in 3 steps',
+    steps: ['Enter the total bill and the number of people, including the organizer.', 'Choose the organizer’s discount and profit. Leave both at 0 if you do not need them.', 'Press “Calculate” to see the price per person, the total collected and the money left over.'],
+    exH: 'Example: 30,000 yen, 10 people, one organizer free',
+    ex: ['30,000 yen split by 10 is 3,000 yen each. If the organizer is free, 9 people pay: 30,000 ÷ 9 = about 3,333, rounded up to 3,400 yen.', 'You collect 3,400 × 9 = 30,600 yen, leaving 600 yen. Participants pay about 1.13 times the basic share. Decide what to do with the leftover before collecting.'],
+    tblH: 'Quick table',
+    tipsH: 'What our own calculations show',
+    tips: [
+      ['Free organizers work best with 10 or more people', 'At 5,000 yen per person, making one organizer free costs the others 1,300 yen more in a group of 5, but 600 yen in a group of 10.', 'bonenkai-kaihi', 'Setting party fees'],
+      ['Round up, not to the nearest', 'Rounding each share to the nearest 100 yen leaves you short about half the time. For 10 people the average shortfall was 250 yen.', 'hasuu-shori', 'Handling leftovers'],
+      ['A boss paying 1.5x saves others only 200 yen', 'With a 40,000 yen bill and 10 people, the others save just 200 yen each.', 'joshi-futan', 'When the boss pays more'],
+      ['Keep profit within 20% of the bill', 'If the organizer pays the same as everyone, a profit above 20% pushes the price over 1.2 times the basic share.', 'kaihi-takasugi', 'Is the fee too high?'],
+    ],
+    allH: 'Read more', all: 'Guides on tiered splitting, collecting money and cancellation fees, with sources and worked examples.', list: 'All articles', guide: 'How to use',
+  },
+  ko: {
+    aboutH: '간사 더치페이로 할 수 있는 일',
+    about: ['회식이나 모임의 간사를 위한 더치페이 계산기입니다. 비용과 인원을 넣으면 참가자 1명의 금액과 간사가 낼 금액이 정해집니다.', '단순한 나눗셈과 달리, 간사 할인이나 수고비를 넣어도 돈이 모자라지 않는 금액을 냅니다. 참가자의 금액이 「비용÷인원」의 몇 배인지도 보여 주어 너무 많이 걷는 것을 알아차릴 수 있습니다.'],
+    stepsH: '사용법은 3단계',
+    steps: ['비용 합계와 인원을 넣습니다. 인원에는 간사도 포함합니다.', '간사의 할인과 이익을 고릅니다. 필요 없으면 둘 다 0으로 둡니다.', '「계산하기」를 누르면 1인분 금액, 모이는 돈, 남는 돈이 나옵니다.'],
+    exH: '계산 예: 30,000엔·10명, 간사 1명 무료',
+    ex: ['30,000엔을 10명으로 나누면 1인 3,000엔입니다. 간사 1명이 무료면 내는 사람은 9명. 30,000엔÷9명=약 3,333엔이므로 100엔 단위로 올려 3,400엔입니다.', '모이는 돈은 3,400엔×9명=30,600엔으로 600엔이 남습니다. 참가자 금액은 3,000엔의 약 1.13배입니다. 남는 돈의 쓰임새는 걷기 전에 정해 두세요.'],
+    tblH: '비용과 인원 빠른 표',
+    tipsH: '직접 계산해 알게 된 기준',
+    tips: [
+      ['간사 무료는 10명 이상 모임에서', '1인 5,000엔 모임에서 간사 1명을 무료로 하면 다른 사람은 5명 모임에서 1,300엔, 10명 모임에서 600엔 더 냅니다.', 'bonenkai-kaihi', '송년회 회비 정하기'],
+      ['끝수는 반올림보다 올림', '100엔 단위로 반올림하면 약 절반의 경우 돈이 모자랍니다. 10명 모임의 평균 부족액은 250엔이었습니다.', 'hasuu-shori', '끝수 정하기'],
+      ['상사가 1.5배 내도 200엔만 줄어듦', '40,000엔·10명 모임에서 다른 사람은 1인 200엔만 싸집니다.', 'joshi-futan', '상사가 더 내는 비율'],
+      ['간사의 이익은 비용의 20%까지', '간사도 같은 금액을 낼 때 이익이 20%를 넘으면 1인 금액이 「비용÷인원」의 1.2배를 넘습니다.', 'kaihi-takasugi', '회비가 너무 비싼지 확인하기'],
+    ],
+    allH: '더 알아보기', all: '차등 더치페이, 회비 걷기, 취소 수수료 나누기를 출처와 계산 예와 함께 정리했습니다.', list: '기사 목록', guide: '사용법',
+  },
+  zh: {
+    aboutH: '这个工具能做什么',
+    about: ['这是写给聚餐、聚会组织者的AA制计算工具。输入费用和人数，就能得出每位参加者的金额和组织者要付的金额。', '和单纯的除法不同，即使加入组织者优惠或辛苦费，算出的金额也不会让收到的钱不够。还会显示参加者的金额是「费用÷人数」的几倍，方便发现收得太多的情况。'],
+    stepsH: '使用只需3步',
+    steps: ['输入费用合计和人数。人数包括组织者。', '选择组织者的优惠和利润。不需要时都保持0。', '点击「计算」，就会显示每人金额、收到的总额和剩余金额。'],
+    exH: '计算例：30,000日元、10人，1名组织者免费',
+    ex: ['30,000日元由10人平分是每人3,000日元。1名组织者免费时由9人付：30,000÷9=约3,333日元，按100日元向上取整为3,400日元。', '共收到3,400×9=30,600日元，剩余600日元。参加者的金额约为3,000日元的1.13倍。剩余的钱怎么用，最好在收钱前决定。'],
+    tblH: '费用和人数速查表',
+    tipsH: '我们试算得出的参考',
+    tips: [
+      ['组织者免费，适合10人以上的聚会', '人均5,000日元的聚会，让1名组织者免费时，其他人在5人聚会中多付1,300日元，在10人聚会中多付600日元。', 'bonenkai-kaihi', '年会费用怎么定'],
+      ['零头要向上取整，不要四舍五入', '按100日元四舍五入，约有一半的情况钱会不够。10人聚会平均差250日元。', 'hasuu-shori', '零头怎么处理'],
+      ['上司付1.5倍，其他人只便宜200日元', '40,000日元、10人的聚会，其他人每人只便宜200日元。', 'joshi-futan', '上司多付的比例'],
+      ['组织者的利润以费用的20%为限', '组织者也付相同金额时，利润超过20%，每人金额就会超过「费用÷人数」的1.2倍。', 'kaihi-takasugi', '确认费用是否太高'],
+    ],
+    allH: '了解更多', all: '差额AA制、收钱技巧、取消费的分摊等，都附有来源和计算例。', list: '文章列表', guide: '使用方法',
+  },
+};
+const t = T[lang];
+const tbl = tableOf('home', lang);
+const p = (s: string) => localePath(lang, s);
+---
+{t && tbl && (
+<div class="doc home-info">
+  <section class="sec"><h2>{t.aboutH}</h2>{t.about.map((x) => <p>{x}</p>)}</section>
+  <section class="sec"><h2>{t.stepsH}</h2><ol>{t.steps.map((x) => <li>{x}</li>)}</ol></section>
+  <section class="sec"><h2>{t.exH}</h2>{t.ex.map((x) => <p>{x}</p>)}</section>
+  <section class="sec"><h2>{t.tblH}</h2><DataTable t={tbl} /></section>
+  <section class="sec"><h2>{t.tipsH}</h2>{t.tips.map(([h, x, s, a]) => <p><strong>{h}</strong><br />{x} <a href={p(`/column/${s}/`)}>{a}</a></p>)}</section>
+  <section class="sec"><h2>{t.allH}</h2><p>{t.all}</p><p class="links"><a href={p('/column/')}>{t.list}</a> <a href={p('/guide/')}>{t.guide}</a>{t.tipsPage && <a href="/guide/tips/">{t.tipsPage}</a>}</p></section>
+</div>)}

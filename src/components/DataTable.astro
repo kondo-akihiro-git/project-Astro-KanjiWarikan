@@ -1,0 +1,10 @@
+---
+import type { Table } from '../features/column/tables';
+const { t } = Astro.props as { t: Table };
+---
+<p class="tbl-cap">{t.caption}</p>
+<div class="tbl" tabindex="0" role="region" aria-label={t.caption}><table>
+<thead><tr>{t.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+<tbody>{t.rows.map((r) => <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>)}</tbody>
+</table></div>
+<p class="note">{t.note}</p>

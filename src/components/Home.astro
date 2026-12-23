@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Calculator from './Calculator.astro';
+import HomeInfo from './HomeInfo.astro';
 import { DICTS } from '../i18n/dicts';
 import type { Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
@@ -10,5 +11,6 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name:
 <Base title={t.title} description={t.description} path="/" lang={lang} jsonLd={ld} fit>
 <h1 class="lead" set:html={t.lead.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')} />
 <Calculator lang={lang} />
+<HomeInfo lang={lang} />
 <script>import '../scripts/app.ts';</script>
 </Base>
