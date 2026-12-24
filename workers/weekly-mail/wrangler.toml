@@ -1,0 +1,18 @@
+# 週次メールの定期実行だけを行う小さな Worker(Cloudflare Pages には定期実行がないため)。
+# 反映: このフォルダで `npx wrangler@4 deploy`(mainへのマージでは自動反映されない)
+name = "kanji-warikan-weekly"
+main = "index.js"
+compatibility_date = "2026-04-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+# 金曜 0:00 UTC = 金曜 9:00(日本時間)。20分後と40分後は、送れなかったときの送り直し(送信済みなら何もしない)。
+# 曜日の数字は仕組みごとに数え方が違う(Cloudflare は日曜=1)ため、名前で書く
+crons = ["0,20,40 0 * * FRI"]
+
+[vars]
+TARGET = "https://kanji-warikan.pages.dev/api/weekly"
+
+[observability]
+enabled = true

@@ -98,40 +98,17 @@ describe('メールの健康状態', () => {
     const base = { MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'k', MAIL_FROM: 's@x.jp' };
     const soon = new Date(Date.now() + 20 * 86400e3).toISOString().slice(0, 10);
     expect(keyDaysLeft({ DB: {} as never, MAIL_KEY_EXPIRES: soon })).toBeGreaterThanOrEqual(19);
-    const h = await mailHealth({ ...base, MAIL_KEY_EXPIRES: soon, DB: db({ mail_sent: now }) as never }, false);
+    const h = await mailHealth({ ...base, MAIL_KEY_EXPIRES: soon, DB: db({ mail_sent: now }) as never });
     expect(h.alert).toContain('期限が近い');
-    const ok = await mailHealth({ ...base, MAIL_KEY_EXPIRES: '2099-01-01', DB: db({ mail_sent: now }) as never }, false);
+    const ok = await mailHealth({ ...base, MAIL_KEY_EXPIRES: '2099-01-01', DB: db({ mail_sent: now }) as never });
     expect(ok.alert).toBeNull();
   });
   it('最後の送信が失敗なら注意を出す。メール未設定なら何も言わない', async () => {
     const { mailHealth } = await import('../../functions/_lib/mail');
     const base = { MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'k', MAIL_FROM: 's@x.jp', MAIL_KEY_EXPIRES: '2099-01-01' };
-    const h = await mailHealth({ ...base, DB: db({ mail_sent: now - 3000, mail_fail: now - 100 }) as never }, false);
+    const h = await mailHealth({ ...base, DB: db({ mail_sent: now - 3000, mail_fail: now - 100 }) as never });
     expect(h.alert).toContain('送れていません');
-    expect((await mailHealth({ DB: db({}) as never }, true)).alert).toBeNull();
-  });
-});
-
-describe('要対応のお知らせ', () => {
-  it('注意があり ALERT_EMAIL があれば、1日1回だけ送る', async () => {
-    const { mailHealth } = await import('../../functions/_lib/mail');
-    const logs: string[] = [];
-    const now = Math.floor(Date.now() / 1000);
-    const times: Record<string, number | null> = { mail_sent: now };
-    const DB = { prepare: (q: string) => ({ bind: (...v: unknown[]) => ({ first: async () => ({ at: times[String(v[0])] ?? null, n: 0, d: 0 }), all: async () => ({ results: [] }), run: async () => { if (/INSERT/.test(q)) { logs.push(String(v[1])); times[String(v[1])] = now; } return { success: true }; } }) }) };
-    const soon = new Date(Date.now() + 10 * 86400e3).toISOString().slice(0, 10);
-    const env = { MAIL_PROVIDER: 'brevo', BREVO_API_KEY: 'k', MAIL_FROM: 's@x.jp', MAIL_KEY_EXPIRES: soon, ALERT_EMAIL: 'me@x.jp', DB: DB as never };
-    const orig = globalThis.fetch;
-    const sent: string[] = [];
-    globalThis.fetch = (async (_u: unknown, i?: RequestInit) => { sent.push(String(i?.body)); return new Response('{}', { status: 201 }); }) as typeof fetch;
-    try {
-      await mailHealth(env, true);
-      await mailHealth(env, true);
-    } finally { globalThis.fetch = orig; }
-    expect(sent.filter((b) => b.includes('要対応'))).toHaveLength(1);
-    expect(sent.filter((b) => b.includes('週次レポート'))).toHaveLength(1); // 週1回のレポートも1通だけ
-    expect(sent[0]).toContain('me@x.jp');
-    expect(logs).toContain('mail_alert');
+    expect((await mailHealth({ DB: db({}) as never })).alert).toBeNull();
   });
 });
 
