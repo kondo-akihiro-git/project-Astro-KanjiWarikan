@@ -9,7 +9,7 @@ const sums = (l: Array<{ currency: string; profit: number }> | undefined) =>
 const TYPES: Record<string, string> = {
   register: '新規登録', login: 'ログイン', login_fail: 'ログイン失敗', logout: 'ログアウト', pw_change: 'パスワード変更', pw_reset_req: '再設定の申込',
   pw_reset: '再設定の完了', event_save: '保存', event_delete: '保存の削除', settings_save: '設定保存', account_delete: 'アカウント削除',
-  calc: '計算実行', click: '広告/リンククリック', mail_sent: 'メール送信', mail_fail: 'メール失敗', mail_alert: '要対応のお知らせ', weekly_report: '週次レポート', view: 'ページ閲覧', mail: 'メール(テスト)',
+  calc: '計算実行', click: '広告/リンククリック', mail_sent: 'メール送信', mail_fail: 'メール失敗', mail_alert: '要対応のお知らせ', weekly_report: '週次レポート', weekly_fail: '週次レポートの失敗', view: 'ページ閲覧', mail: 'メール(テスト)',
 };
 const label = (t: string) => TYPES[t] ?? t;
 /** ページ送り(前へ・次へ)。一覧APIは ?page= で取得する */

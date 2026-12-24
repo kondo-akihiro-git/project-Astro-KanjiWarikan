@@ -22,9 +22,16 @@ Astro 7 の静的サイト(`dist/` を Cloudflare Pages で配信)+ Pages Functi
 | PUT/DELETE settings | 計算の初期値 | ログイン |
 | GET rates | 為替(Frankfurter、6時間キャッシュ) | ログイン |
 | POST track | 匿名の利用計測 | 同一オリジン+回数制限 |
-| GET config・health | メール有効か・監視 | なし(詳細は返さない) |
+| GET config | メール有効か | なし(詳細は返さない) |
+| POST weekly | 週次メールの起動口。金曜9時から24時間以内に1通だけ送る | なし(回数制限・宛先は管理者のみ・結果の種類だけ返す) |
 | admin/* | 利用者・ログ・アクセス・週次レポート・テストメール | ADMIN_EMAILS の管理者のみ |
 `_middleware.ts` が全APIの応答を reqlog に記録(IP・本文は記録しない)し、例外は中身を出さず500にする。
+
+## 週次メール(毎週金曜 9:00 日本時間)
+Cloudflare Pages には定期実行がないため、小さな Worker `kanji-warikan-weekly`(workers/weekly-mail、`0,20,40 0 * * FRI` UTC)が `/api/weekly` を呼ぶ。1回目で送り、20分後・40分後は失敗時の送り直し。予備は Healthcheck。
+本文は functions/_lib/weekly.ts が作り、「幹事ワリカン」(report.ts)と「いもむし」(habitat.ts)を分けて載せる。片方の取得に失敗したら「取得できませんでした。」と書いて、もう片方は送る。
+いもむしの数字は、いもむしのDB(HABITAT_DB、読むだけ)と Chrome ウェブストアの公開ページから取る。いもむし側の licenses・activations の列を変えるときは habitat.ts も直す。
+Worker の反映は手動: `cd workers/weekly-mail && npx wrangler@4 deploy`。
 
 ## DB(migrations/)
 users / sessions / password_resets / events / user_settings / attempts(回数制限) / logs(90日で削除) / reqlog(30日で削除)。

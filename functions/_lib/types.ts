@@ -9,6 +9,8 @@ export interface D1PreparedStatement {
 export interface D1Database { prepare(q: string): D1PreparedStatement; batch(s: D1PreparedStatement[]): Promise<D1Result[]> }
 export interface Env {
   DB: D1Database;
+  /** いもむし(別アプリ)のDB。週次メールの集計で読むだけ。書き込み禁止 */
+  HABITAT_DB?: D1Database;
   /** 管理者メール(カンマ区切り)。Cloudflareのシークレットで設定 */
   ADMIN_EMAILS?: string;
   /** 'brevo' | 'console'(開発・テスト専用) 。未設定ならメール送信無効 */
@@ -17,7 +19,7 @@ export interface Env {
   MAIL_FROM?: string;
   /** Brevo APIキーの有効期限(YYYY-MM-DD)。wrangler.toml の [vars] */
   MAIL_KEY_EXPIRES?: string;
-  /** 要対応のお知らせを毎日送る先(管理者の個人アドレス)。Cloudflare のシークレット */
+  /** 週次メールの宛先(管理者の個人アドレス)。Cloudflare のシークレット */
   ALERT_EMAIL?: string;
   /** Googleログイン(Google Cloud の OAuth クライアント)。Cloudflareのシークレット。未設定ならボタンを出さない */
   GOOGLE_CLIENT_ID?: string;

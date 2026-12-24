@@ -1,6 +1,6 @@
 import type { Env } from './types';
 
-// 週次レポート(管理者あて)。数字は「集計から外した端末」を含まない(measure.ts / track.ts)。
+// 週次メールの「幹事ワリカン」の欄と、管理画面のまとめ。数字は「集計から外した端末」を含まない(measure.ts / track.ts)。
 const DAY = 86400;
 const jst = (sec: number) => new Date((sec + 9 * 3600) * 1000).toISOString().slice(0, 10);
 interface Row { n: number; d: number }
@@ -44,15 +44,11 @@ export async function weeklyReport(env: Env, now = Math.floor(Date.now() / 1000)
   if (e5 > 0) hints.push(`サイトのエラー${e5}回。「アクセス」タブを確認`);
   if (!hints.length) hints.push('大きな問題はありません');
 
-  // メール本文(スマホで折り返さず1画面に収まる短い文。記号はなるべく使わない)
-  const md = (sec: number) => { const [, m, d] = jst(sec).split('-'); return `${Number(m)}月${Number(d)}日`; };
+  // メール本文の欄(スマホで折り返さず1画面に収まる短い文。記号はなるべく使わない)
   const change = (a: number, b: number, unit: string) => (a === b ? '前週と同じです' : a > b ? `前週より${a - b}${unit}増えました` : `前週より${b - a}${unit}減りました`);
   const top3 = (l: Array<{ k: string; n: number }>) => (l.length ? l.slice(0, 3).map((x) => `${x.k}が${x.n}回`).join('、') : 'まだありません');
   const text = [
-    '幹事ワリカン 週次レポート',
-    `${md(now - 7 * DAY)}から${md(now)}までの様子です。`,
     '自分の端末は数えていません。',
-    '',
     `閲覧は${v.n}回、${v.d}台でした。`,
     `${change(v.d, vp.d, '台')}。`,
     `計算は${c.n}回、${c.d}台でした。`,
