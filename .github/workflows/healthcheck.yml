@@ -10,6 +10,7 @@ jobs:
       - run: |
           URL="${{ vars.SITE_URL }}"
           [ -z "$URL" ] && { echo "SITE_URL not set"; exit 0; }
-          curl -fsS --max-time 20 -o /dev/null "$URL/" && curl -fsS --max-time 20 "$URL/sitemap.xml" | grep -q urlset
+          curl -fsS --max-time 20 -o /dev/null "$URL/"
+          curl -fsS --max-time 20 "$URL/sitemap.xml" | grep -q urlset
           # 週次メールの予備の起動(本命は workers/weekly-mail の金曜9時)。金曜9時から24時間以内で未送信のときだけ送られる。失敗しても監視は成功のまま
           curl -sS --max-time 60 -X POST "$URL/api/weekly" || true
