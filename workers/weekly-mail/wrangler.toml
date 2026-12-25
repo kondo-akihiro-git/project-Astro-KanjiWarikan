@@ -7,9 +7,9 @@ workers_dev = false
 preview_urls = false
 
 [triggers]
-# 金曜 0:00 UTC = 金曜 9:00(日本時間)。20分後と40分後は、送れなかったときの送り直し(送信済みなら何もしない)。
+# 金曜 0:00 UTC = 金曜 9:00(日本時間)。10分おきの残り5回は、送れなかったとき・データが欠けたときのやり直し(送信済みなら何もしない)。
 # 曜日の数字は仕組みごとに数え方が違う(Cloudflare は日曜=1)ため、名前で書く
-crons = ["0,20,40 0 * * FRI"]
+crons = ["0,10,20,30,40,50 0 * * FRI"]
 
 [vars]
 TARGET = "https://kanji-warikan.pages.dev/api/weekly"
