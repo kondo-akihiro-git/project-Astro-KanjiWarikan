@@ -6,6 +6,16 @@ const DAY = 86400;
 export const STORE_URL = 'https://chromewebstore.google.com/detail/fjdldmkjhlhalnjlpeboeipglfcfbgoh?hl=ja';
 export const FAILED = '取得できませんでした。';
 
+export type Wait = (ms: number) => Promise<unknown>;
+const sleep: Wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** 一時的な失敗(DBやネットワークの瞬断)に備え、間をあけて最大4回試す。最後まで失敗したら例外 */
+export async function retry<T>(f: () => Promise<T>, wait: Wait = sleep): Promise<T> {
+  for (const ms of [500, 2000, 5000]) {
+    try { return await f(); } catch { await wait(ms); }
+  }
+  return f();
+}
+
 export interface Store { users: string | null; rating: string; version: string }
 /** ストアのページから、利用者数・評価・版を読む。拡張のページと確かめられなければ例外(形が変わったら「取得できませんでした」にする) */
 export function parseStore(html: string): Store {
@@ -41,8 +51,10 @@ async function sales(env: Env, now: number): Promise<Sales> {
 const change = (a: number, b: number, unit: string) => (a === b ? '前週と同じです' : a > b ? `前週より${a - b}${unit}増えました` : `前週より${b - a}${unit}減りました`);
 
 /** いもむしの欄。購入とストアは別々に読み、片方が失敗してももう片方は載せる */
-export async function habitatReport(env: Env, now: number, store: () => Promise<Store> = fetchStore): Promise<{ text: string; bought: number | null }> {
-  const [s, p] = await Promise.all([sales(env, now).catch(() => null), store().catch(() => null)]);
+export async function habitatReport(env: Env, now: number, store: () => Promise<Store> = fetchStore, wait?: Wait): Promise<{ text: string; bought: number | null; errors: string[] }> {
+  const errors: string[] = [];
+  const miss = (what: string) => (e: unknown) => { errors.push(`${what}: ${String(e)}`); return null; };
+  const [s, p] = await Promise.all([retry(() => sales(env, now), wait).catch(miss('いもむしDB')), retry(store, wait).catch(miss('ストア'))]);
   const out: string[] = [];
   const hints: string[] = [];
   if (s) {
@@ -62,5 +74,5 @@ export async function habitatReport(env: Env, now: number, store: () => Promise<
   } else out.push(`ストアの利用者数と評価は${FAILED}`);
   if (s || p) out.push('', '気づき', ...(hints.length ? hints : ['大きな問題はありません']).map((h) => `${h}。`));
   out.push('', 'ストアのページはこちらです。', STORE_URL.replace('?hl=ja', ''));
-  return { text: out.join('\n'), bought: s ? s.bought : null };
+  return { text: out.join('\n'), bought: s ? s.bought : null, errors };
 }
