@@ -108,7 +108,19 @@ describe('一時的な失敗(2026-12-25 に割り勘の欄が欠けた件)', () 
   it('DB全体が止まっても、印だけが残って送り漏れることはない', async () => {
     const sent = mockMail();
     const e = env();
-    await expect(send({ ...e, DB: flaky(e.DB, 999) }, FRI9)).rejects.toThrow();
+    expect(await send({ ...e, DB: flaky(e.DB, 999) }, FRI9)).toBe('failed');
+    expect(await send(e, FRI9 + 600)).toBe('sent');
+    expect(sent).toHaveLength(1);
+  });
+  it('印を書けたのに応答だけ途切れても、印を消して次の回で送る', async () => {
+    const sent = mockMail();
+    const e = env();
+    const lost: D1Database = { ...e.DB, prepare: (q) => {
+      const s = e.DB.prepare(q);
+      return /NOT EXISTS/.test(q) ? { ...s, bind: (...v) => ({ ...s.bind(...v), run: async () => { await s.bind(...v).run(); throw new Error('response lost'); } }) } : s;
+    } };
+    expect(await send({ ...e, DB: lost }, FRI9)).toBe('failed');
+    expect(sent).toHaveLength(0);
     expect(await send(e, FRI9 + 600)).toBe('sent');
     expect(sent).toHaveLength(1);
   });

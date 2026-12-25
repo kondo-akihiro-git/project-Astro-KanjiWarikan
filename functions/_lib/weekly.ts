@@ -46,6 +46,20 @@ export type WeeklyResult = 'sent' | 'already' | 'not_due' | 'disabled' | 'failed
  * 印は、データがそろって送る直前に付ける(先に付けると、DBが止まったとき印だけ残り、やり直せなくなる)。
  */
 export async function sendWeekly(env: Env, now = Math.floor(Date.now() / 1000), habitat: Habitat = habitatReport, wait?: Wait): Promise<WeeklyResult> {
+  // DBが止まっている場合も含め、理由は必ず残す(DBに書けないときも、実行ログには出る)
+  const failed = async (why: string): Promise<WeeklyResult> => {
+    console.error('weekly', why);
+    await retry(() => env.DB.prepare("INSERT INTO logs (at, type, meta) VALUES (?, 'weekly_fail', ?)").bind(now, why.slice(0, 500)).run(), wait).catch(() => null);
+    return 'failed';
+  };
+  try {
+    return await run(env, now, failed, habitat, wait);
+  } catch (e) {
+    return failed(`幹事ワリカンDB: ${String(e)}`);
+  }
+}
+
+async function run(env: Env, now: number, failed: (why: string) => Promise<WeeklyResult>, habitat: Habitat, wait?: Wait): Promise<WeeklyResult> {
   const to = (env.ALERT_EMAIL ?? '').trim();
   if (!mailEnabled(env) || env.MAIL_PROVIDER === 'console' || !/@/.test(to)) return 'disabled';
   const slot = lastSlot(now);
@@ -55,19 +69,24 @@ export async function sendWeekly(env: Env, now = Math.floor(Date.now() / 1000), 
   if ((await last('weekly_report')) >= slot) return 'already';
   // 失敗の直後は繰り返さない(外から何度も呼ばれても、送信サービスやストアへ連続でつながない)
   if ((await last('weekly_fail')) > now - 5 * 60) return 'failed';
-  // 理由は必ず残す(DBに書けないときも、実行ログには出る)
-  const failed = async (why: string): Promise<WeeklyResult> => {
-    console.error('weekly', why);
-    await retry(() => env.DB.prepare("INSERT INTO logs (at, type, meta) VALUES (?, 'weekly_fail', ?)").bind(now, why.slice(0, 500)).run(), wait).catch(() => null);
-    return 'failed';
-  };
   const m = await weeklyMail(env, now, habitat, wait);
   if (m.errors.length && now - slot < PARTIAL) return failed(m.errors.join(' / '));
   // 「今週分」の印を1文で付ける(同時に呼ばれても、印を付けられた1回だけが送る)
-  const mark = await env.DB.prepare("INSERT INTO logs (at, type, meta) SELECT ?1, 'weekly_report', ?3 WHERE NOT EXISTS (SELECT 1 FROM logs WHERE type = 'weekly_report' AND at >= ?2)")
-    .bind(now, slot, m.errors.join(' / ').slice(0, 500) || null).run();
-  if (mark.meta?.changes !== 1) return 'already';
+  // 印には自分の番号を入れ、取り消すときは自分の印だけを消す(同時に動いた別の回の印を消すと、二重に届くため)
+  const id = crypto.randomUUID();
+  const unmark = () => retry(() => env.DB.prepare("DELETE FROM logs WHERE type = 'weekly_report' AND at >= ? AND meta LIKE ?").bind(slot, `${id}%`).run(), wait);
+  let marked = false;
+  try {
+    const r = await env.DB.prepare("INSERT INTO logs (at, type, meta) SELECT ?1, 'weekly_report', ?3 WHERE NOT EXISTS (SELECT 1 FROM logs WHERE type = 'weekly_report' AND at >= ?2)")
+      .bind(now, slot, [id, ...m.errors].join(' / ').slice(0, 500)).run();
+    marked = r.meta?.changes === 1;
+  } catch (e) {
+    // 書けたのに応答だけ届かなかった場合がある。印だけ残ると送り漏れるので消してから、次の回でやり直す
+    await unmark();
+    throw e;
+  }
+  if (!marked) return 'already';
   if (await sendMail(env, to, m.subject, m.text)) return 'sent';
-  await retry(() => env.DB.prepare("DELETE FROM logs WHERE type = 'weekly_report' AND at >= ?").bind(slot).run(), wait);
+  await unmark();
   return failed('送信サービスへの送信に失敗');
 }
