@@ -62,34 +62,4 @@ export const EN_B1: Translation[] = [
     ],
     sources: ['National Tax Agency, Tax Answer No. 7124, “Stated amount of contracts with consumption tax shown separately” (Japanese)', 'National Tax Agency, Tax Answer No. 7125, “Receipts not related to business” (Japanese)', 'National Tax Agency, Tax Answer No. 7131, “When stamp duty was not paid” (Japanese)'],
   },
-  {
-    slug: 'kaisha-nomikai-1man',
-    title: 'Company Dinners and Entertainment Expenses: The ¥10,000-per-Person Rule and Five Records to Keep',
-    description: 'Food and drink costs of up to ¥10,000 per person are excluded from entertainment expenses. Based on the National Tax Agency’s explanation, this covers the division, the ¥5,000 rule until March 2024, and records an organizer should keep.',
-    lead: 'If you are asked to organize a dinner with business partners, dividing the cost and keeping records is part of the job. Here are the rule and the records, following Tax Answer No. 5265.',
-    sections: [
-      { h: 'The idea of “¥10,000 or less per person”', p: [
-        'When a company dines with business partners, the cost is treated as “entertainment expenses” in tax calculations, and the amount that can be deducted is limited.',
-        'According to the National Tax Agency’s Tax Answer No. 5265, food and drink costs where the amount divided by the number of participants is ¥10,000 or less are excluded from entertainment expenses. This applies only if you keep a document with the required details. The test also depends on how the company treats consumption tax (before or after tax).' ] },
-      { h: 'The standard went from ¥5,000 to ¥10,000', p: [
-        'The same page has a note: for food and drink paid on or before March 31, 2024, the standard amount is ¥5,000 or less. The ¥10,000 standard is used for later payments.',
-        'Older articles and materials may say ¥5,000. Match the date of your event with the date of the material.' ] },
-      { h: 'Five records to keep', p: [
-        'To use the ¥10,000 standard, keep a document with these: (1) the date, (2) the names of the clients or suppliers who took part and their relationship to you, (3) the number of participants, (4) the cost, and the name and address of the restaurant, and (5) anything else needed to show it was a food and drink cost.',
-        'An organizer who gathers the restaurant’s receipt and the guest list right after the event avoids trouble later.' ] },
-      { h: 'Internal-only dinners are different', p: [
-        'In the page’s wording, entertainment solely for a company’s own officers or employees is excluded from this ¥10,000 rule. How a dinner among colleagues is treated cannot be told from this page.',
-        'Please ask your company’s accounting staff or a tax accountant. This article does not give tax advice.' ] },
-    ],
-    tips: [
-      { h: 'Exactly ¥10,000 counts as “or less”', p: 'The standard is “¥10,000 or less”. ¥80,000 split among 8 people is ¥10,000 each, which qualifies. Even ¥1 more falls outside it.' },
-      { h: 'Redo the division with the actual head count', p: 'The number used is the number of people who took part. If people drop out or are added on the day, divide again.' },
-    ],
-    faq: [
-      { q: 'Up to how much per person is excluded from entertainment expenses?', a: 'In Tax Answer No. 5265, food and drink costs where the amount divided by participants is ¥10,000 or less are excluded, if you keep a document with the required details.' },
-      { q: 'Since when is the ¥10,000 standard used?', a: 'The page notes that for costs paid on or before March 31, 2024 (Reiwa 6), the standard is ¥5,000 or less. The ¥10,000 standard applies to later payments.' },
-      { q: 'Can it be used for company-only parties?', a: 'In the page’s wording, entertainment solely for a company’s own officers or employees is excluded from this standard. Ask your accounting staff or a tax accountant.' },
-    ],
-    sources: ['National Tax Agency, Tax Answer No. 5265, “Scope of entertainment expenses and calculation of the non-deductible amount” (Japanese)'],
-  },
 ];

@@ -1,8 +1,11 @@
-/** 元から全記事(21本)がある言語 */
+/** 元から全記事がある言語 */
 export const CORE_ART = ['ja', 'en', 'ko', 'zh'] as const;
-/** 解説記事(と図・使い方・FAQ)がある言語。追加の言語は、記事・図・FAQがそろい自己レビューを終えたものから足す */
+/** 使い方・計算方法・運営者情報などのページがある言語 */
 export const ARTICLE_LANGS = ['ja', 'en', 'ko', 'zh', 'es', 'pt', 'fr', 'de', 'id', 'vi', 'th', 'hi', 'ru', 'tr', 'it', 'pl', 'ms', 'fil', 'zh-tw', 'ar'] as const;
-/** 追加の言語に載せる記事: 日本の制度や硬貨に依存せず、どの国の読者にも役立つ12本 */
+/** 解説記事とFAQを公開する言語。ほかの言語は英語版の訳だけで独自の内容がないため公開せず、その言語のトップへ転送する(public/_redirects)。
+ *  文章は packs/ に残してあり、見直してからここに足すと戻せる */
+export const COLUMN_LANGS: readonly Lang[] = CORE_ART;
+/** 追加の言語の文章がある記事: 日本の制度や硬貨に依存せず、どの国の読者にも役立つ10本 */
 export const GLOBAL_SLUGS = ['keisha-warikan', 'joshi-futan', 'sekai-warikan', 'going-dutch', 'warikan-rekishi', 'nomanai-hito', 'jun-arukoru', 'kanji-shukin-tips', 'kousei-haibun', 'kaihi-takasugi'] as const;
 export const hasSlug = (lang: Lang, slug: string) => (CORE_ART as readonly string[]).includes(lang) || (GLOBAL_SLUGS as readonly string[]).includes(slug);
 
@@ -27,17 +30,16 @@ export const TRUST_PATHS = ['/about/', '/contact/', '/privacy/', '/terms/'];
 /** そのパスのページがある言語(解説記事・FAQは記事のある言語だけ) */
 export const langsFor = (path: string): readonly Lang[] => {
   const m = /^\/column\/([^/]+)\/$/.exec(path);
-  if (m) return (ARTICLE_LANGS as readonly Lang[]).filter((l) => hasSlug(l, m[1]!));
+  if (m) return COLUMN_LANGS.filter((l) => hasSlug(l, m[1]!));
   if (TRUST_PATHS.includes(path)) return LANGS;
-  return /^\/(column|faq|guide)\//.test(path) ? ARTICLE_LANGS : LANGS;
+  if (/^\/(column|faq)\//.test(path)) return COLUMN_LANGS;
+  return path.startsWith('/guide/') ? ARTICLE_LANGS : LANGS;
 };
 
 /** 検索と広告の対象にする言語。ほかの言語のページは今までどおり見られるが、noindex・広告コードなし・サイトマップ外にする。
  *  翻訳は独自の内容を増やさず、AdSense の「有用性の低いコンテンツ」の原因になりうるため(docs/DECISIONS.md)。 */
 export const INDEX_LANGS: readonly Lang[] = ['ja'];
-/** 割り勘・集金から離れ、公的資料の要約が中心の記事。読めるが、検索と広告の対象にしない */
-export const NOINDEX_SLUGS: readonly string[] = ['wbgt-event', 'bbq-shokuchudoku', 'allergy-kanji', 'kyusei-alcohol', 'insyu-shuhensha'];
-export const isIndexed = (lang: Lang, path: string) => INDEX_LANGS.includes(lang) && !NOINDEX_SLUGS.some((s) => path === `/column/${s}/`);
+export const isIndexed = (lang: Lang) => INDEX_LANGS.includes(lang);
 
 export interface Dict {
   brand: string;

@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Cẩm nang cho người tổ chức tiệc', idxDesc: 'Cẩm nang cho người tổ chức: chia tiền theo bậc, hệ số cho cấp trên, cách trả tiền ở các nước, nguồn gốc của «going Dutch» và nhiều hơn nữa. Có nguồn tham khảo.',
     idxLead: 'Nguồn được ghi ở cuối mỗi bài. Đây là ví dụ, không phải quy tắc: hãy cùng nhóm quyết định. Ví dụ tính bằng yên Nhật (¥) vì trang này xuất phát từ Nhật Bản.',
     faqTitle: 'Câu hỏi thường gặp: chia tiền và thu tiền', faqDesc: 'Giải đáp các câu hỏi thường gặp về chia tiền, thu tiền, làm tròn và cách dùng Kanji Warikan. Mỗi bài đều có nguồn.',
-    faqLead: 'Các câu hỏi thường gặp của người tổ chức về chia tiền và thu tiền. Chi tiết nằm trong từng bài.', faqLink: 'Đọc thêm', faqTool: 'Về công cụ này', faqBy: 'Câu hỏi từ từng bài',
+    faqLead: 'Các câu hỏi thường gặp của người tổ chức về chia tiền và thu tiền. Chi tiết nằm trong từng bài.', faqTool: 'Về công cụ này', faqBy: 'Câu hỏi từ từng bài',
     related: 'Liên quan', footer: 'Bài viết và câu hỏi thường gặp',
   },
   toolFaq: [

@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Panduan untuk penyelenggara acara', idxDesc: 'Panduan untuk penyelenggara: patungan bertingkat, pengali untuk atasan, cara membayar di berbagai negara, asal-usul «going Dutch», dan lainnya. Lengkap dengan sumber.',
     idxLead: 'Sumber dicantumkan di akhir setiap artikel. Isinya contoh, bukan aturan: putuskan bersama kelompok Anda. Contoh memakai yen Jepang (¥) karena situs ini berawal dari Jepang.',
     faqTitle: 'Pertanyaan umum: patungan dan menagih uang', faqDesc: 'Jawaban atas pertanyaan umum tentang patungan, menagih uang, dan pembulatan, serta cara memakai Kanji Warikan. Sumber ada di setiap artikel.',
-    faqLead: 'Pertanyaan umum penyelenggara tentang patungan dan menagih uang. Rinciannya ada di setiap artikel.', faqLink: 'Baca selengkapnya', faqTool: 'Tentang alat ini', faqBy: 'Pertanyaan dari tiap artikel',
+    faqLead: 'Pertanyaan umum penyelenggara tentang patungan dan menagih uang. Rinciannya ada di setiap artikel.', faqTool: 'Tentang alat ini', faqBy: 'Pertanyaan dari tiap artikel',
     related: 'Terkait', footer: 'Artikel dan pertanyaan umum',
   },
   toolFaq: [

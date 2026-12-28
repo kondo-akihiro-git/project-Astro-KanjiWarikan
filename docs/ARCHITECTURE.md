@@ -2,7 +2,7 @@
 Astro 7 の静的サイト(`dist/` を Cloudflare Pages で配信)+ Pages Functions(`functions/api/*`)+ D1(SQLite)。すべて無料プラン。
 
 ## 画面(src/pages)
-- 画面は20言語(追加16言語は計算画面のみ・`src/i18n/more.ts`)。記事系は4言語(ja は `/`、en/ko/zh は `/[lang]/`): トップ(計算) / guide(使い方) / guide/calculation(計算方法) / column(記事一覧) / column/[slug](記事20本) / faq
+- 画面は20言語(追加16言語は計算画面のみ・`src/i18n/more.ts`)。記事系は4言語(ja は `/`、en/ko/zh は `/[lang]/`): トップ(計算) / guide(使い方) / guide/calculation(計算方法) / column(記事一覧) / column/[slug](記事25本。追加16言語にはない) / faq
 - 日本語のみ: guide/tips / about / privacy / terms / contact / account(マイページ) / account/reset(再設定) / admin(管理画面・noindex)(画面一覧はタブ) / 404
 - sitemap.xml は `src/pages/sitemap.xml.ts` が生成(多言語は hreflang つき)
 

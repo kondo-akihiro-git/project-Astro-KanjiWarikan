@@ -5,8 +5,8 @@
  */
 import type { Extra } from './figures';
 import { EXTRA_B1 } from './b1/extras';
-import { EXTRA_B2 } from './b2/extras';
 import { EXTRA_B3 } from './b3/extras';
+import { EXTRA_B4 } from './b4/extras';
 
 export const EXTRA: Record<string, Extra> = {
   // ---- 傾斜割り勘
@@ -284,4 +284,4 @@ export const EXTRA: Record<string, Extra> = {
   } },
 };
 
-Object.assign(EXTRA, EXTRA_B1, EXTRA_B2, EXTRA_B3);
+Object.assign(EXTRA, EXTRA_B1, EXTRA_B3, EXTRA_B4);

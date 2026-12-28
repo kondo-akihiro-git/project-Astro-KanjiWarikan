@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Ratgeber für Organisatoren von Veranstaltungen', idxDesc: 'Ratgeber für Organisatoren: gestaffelte Aufteilung der Rechnung, Faktoren für Vorgesetzte, wie in verschiedenen Ländern bezahlt wird, der Ursprung von „going Dutch“ und mehr. Mit Quellen.',
     idxLead: 'Die Quellen stehen am Ende jedes Artikels. Es sind Beispiele, keine Regeln: Entscheiden Sie gemeinsam in der Gruppe. Die Beispiele rechnen in japanischen Yen (¥), weil die Seite in Japan entstanden ist.',
     faqTitle: 'Häufige Fragen: Rechnung teilen und Geld einsammeln', faqDesc: 'Antworten auf häufige Fragen zum Teilen der Rechnung, zum Einsammeln des Geldes und zum Runden sowie zur Nutzung von Kanji Warikan. Mit Quellen in jedem Artikel.',
-    faqLead: 'Häufige Fragen von Organisatoren zum Teilen der Rechnung und zum Einsammeln des Geldes. Einzelheiten stehen in den Artikeln.', faqLink: 'Mehr lesen', faqTool: 'Über dieses Werkzeug', faqBy: 'Fragen aus den einzelnen Artikeln',
+    faqLead: 'Häufige Fragen von Organisatoren zum Teilen der Rechnung und zum Einsammeln des Geldes. Einzelheiten stehen in den Artikeln.', faqTool: 'Über dieses Werkzeug', faqBy: 'Fragen aus den einzelnen Artikeln',
     related: 'Verwandt', footer: 'Artikel und häufige Fragen',
   },
   toolFaq: [

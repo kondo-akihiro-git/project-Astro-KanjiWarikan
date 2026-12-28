@@ -1,8 +1,8 @@
 ---
-import { ARTICLE_LANGS, type Lang } from '../../i18n';
+import { COLUMN_LANGS, type Lang } from '../../i18n';
 import ColumnFaq from '../../components/ColumnFaq.astro';
 export function getStaticPaths() {
-  return ARTICLE_LANGS.filter((l) => l !== 'ja').map((lang) => ({ params: { lang } }));
+  return COLUMN_LANGS.filter((l) => l !== 'ja').map((lang) => ({ params: { lang } }));
 }
 const { lang } = Astro.params;
 ---

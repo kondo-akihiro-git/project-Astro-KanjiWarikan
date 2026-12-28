@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Guías para organizadores de eventos', idxDesc: 'Guías para organizadores: reparto escalonado de la cuenta, multiplicadores para los jefes, cómo se paga en distintos países, el origen de «going Dutch» y más. Con fuentes.',
     idxLead: 'Las fuentes aparecen al final de cada artículo. Son ejemplos, no reglas: decidan juntos en el grupo. Los ejemplos usan yenes japoneses (¥) porque el sitio nació en Japón.',
     faqTitle: 'Preguntas frecuentes: dividir la cuenta y cobrar', faqDesc: 'Respuestas a preguntas habituales sobre dividir la cuenta, cobrar el dinero y redondear, además de cómo usar Kanji Warikan. Con fuentes en cada artículo.',
-    faqLead: 'Preguntas habituales de quienes organizan al dividir la cuenta y cobrar. Los detalles están en cada artículo.', faqLink: 'Leer más', faqTool: 'Sobre esta herramienta', faqBy: 'Preguntas de cada artículo',
+    faqLead: 'Preguntas habituales de quienes organizan al dividir la cuenta y cobrar. Los detalles están en cada artículo.', faqTool: 'Sobre esta herramienta', faqBy: 'Preguntas de cada artículo',
     related: 'Relacionados', footer: 'Artículos y preguntas frecuentes',
   },
   toolFaq: [

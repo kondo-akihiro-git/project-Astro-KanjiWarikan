@@ -1,7 +1,6 @@
 ---
 import { uiOf } from '../features/column';
-import { PACKS } from '../features/column/packs';
-import { localePath, type Lang } from '../i18n';
+import { COLUMN_LANGS, localePath, type Lang } from '../i18n';
 const { lang = 'ja' } = Astro.props as { lang?: Lang };
 const u = uiOf(lang);
 const L: Partial<Record<Lang, [string, string][]>> = {
@@ -11,4 +10,4 @@ const L: Partial<Record<Lang, [string, string][]>> = {
   zh: [['keisha-warikan', '差额AA制怎么算'], ['bonenkai-kaihi', '年会会费'], ['kanji-shukin-tips', '收钱技巧']],
 };
 ---
-<p class="links col-links"><span>{u.crumbCol}:</span> {(L[lang] ?? PACKS[lang]?.links ?? []).map(([s, t]) => <a href={localePath(lang, `/column/${s}/`)}>{t}</a>)} <a href={localePath(lang, '/column/')}>{u.all}</a> <a href={localePath(lang, '/faq/')}>{u.faq}</a></p>
+{COLUMN_LANGS.includes(lang) && <p class="links col-links"><span>{u.crumbCol}:</span> {(L[lang] ?? []).map(([s, t]) => <a href={localePath(lang, `/column/${s}/`)}>{t}</a>)} <a href={localePath(lang, '/column/')}>{u.all}</a> <a href={localePath(lang, '/faq/')}>{u.faq}</a></p>}

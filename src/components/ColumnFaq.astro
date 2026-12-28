@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getArticles, uiOf, toolFaqOf, shortTitle } from '../features/column';
+import { getArticles, uiOf, toolFaqOf } from '../features/column';
 import { localePath, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const u = uiOf(lang);
 const arts = getArticles(lang);
-const all = [...toolFaqOf(lang), ...arts.flatMap((a) => a.faq)];
+// 記事を代表する質問が先頭でない記事だけ、何番目かを書く
+const LEAD_Q: Record<string, number> = { 'bonenkai-zeikin': 2 };
+const all = toolFaqOf(lang);
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: all.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
 ---
 <Base title={`${u.faqTitle}｜${u.brand}`} description={u.faqDesc} path="/faq/" lang={lang} wide jsonLd={jsonLd}>
@@ -13,8 +15,8 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 <h1>{u.faqTitle}</h1>
 <p class="sub-lead">{u.faqLead}</p>
 <div class="cards">
-<section class="sec"><h2>{u.faqTool}</h2>{toolFaqOf(lang).map((f) => <p><strong>{f.q}</strong><br />{f.a}</p>)}</section>
-{arts.map((a) => <section class="sec"><h2>{shortTitle(a.title)}</h2>{a.faq.map((f) => <p><strong>{f.q}</strong><br />{f.a}</p>)}<p><a href={localePath(lang, `/column/${a.slug}/`)}>{u.faqLink}</a></p></section>)}
+<section class="sec"><h2>{u.faqTool}</h2>{all.map((f) => <p><strong>{f.q}</strong><br />{f.a}</p>)}</section>
+<section class="sec"><h2>{u.faqBy}</h2><ul>{arts.map((a) => <li><a href={localePath(lang, `/column/${a.slug}/`)}>{a.faq[LEAD_Q[a.slug] ?? 0]!.q}</a></li>)}</ul></section>
 </div>
 <p class="links"><a class="cta" href={localePath(lang, '/')}>{u.use}</a> <a href={localePath(lang, '/column/')}>{u.all}</a></p>
 </article>

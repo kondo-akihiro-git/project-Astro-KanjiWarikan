@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { DICTS } from '../i18n/dicts';
 import { uiOf } from '../features/column';
-import { ARTICLE_LANGS, CORE_LANGS, HTML_LANG, LANGS, LANG_NAME, RTL, isIndexed, langsFor, localePath, type Lang } from '../i18n';
+import { ARTICLE_LANGS, COLUMN_LANGS, CORE_LANGS, HTML_LANG, LANGS, LANG_NAME, RTL, isIndexed, langsFor, localePath, type Lang } from '../i18n';
 import { CURRENCIES, LANG_CUR, LANG_CURS, sym } from '../features/calculator/currency';
 
 interface Props {
@@ -14,10 +14,11 @@ const t = DICTS[lang];
 const site = (Astro.site ?? new URL('https://kanji-warikan.pages.dev')).toString().replace(/\/$/, '');
 const url = site + localePath(lang, path);
 const alts = onlyJa ? [] : langsFor(path);
-const noindex = forceNoindex || !isIndexed(lang, path);
+const noindex = forceNoindex || !isIndexed(lang);
 // hreflang は検索の対象になる言語だけ。1言語しかなければ出さない
-const hl = noindex ? [] : alts.filter((l) => isIndexed(l, path));
-const hasCol = (ARTICLE_LANGS as readonly string[]).includes(lang);
+const hl = noindex ? [] : alts.filter((l) => isIndexed(l));
+const hasGuide = (ARTICLE_LANGS as readonly string[]).includes(lang);
+const hasCol = COLUMN_LANGS.includes(lang);
 // 言語切替の先: そのページがない言語(記事・FAQ)は、その言語のトップへ
 const hrefOf = (l: Lang) => localePath(l, alts.includes(l) ? path : '/');
 const quick = [...(CORE_LANGS.includes(lang) ? [] : [lang]), ...CORE_LANGS] as Lang[];
@@ -63,7 +64,7 @@ const moreCur = CURRENCIES.filter((c) => !popCur.includes(c));
 <body class={fit ? 'fit' : ''}>
 <header class="site"><div class="wrap">
   <a class="brand" href={localePath(lang, '/')} aria-label={t.brand}><img class="logo" src="/logo.svg" alt="" width="25" height="29" /><span aria-hidden="true">{t.brand}</span></a>
-  <nav>{lang === 'ja' && <a id="nav-me" href="/account/"><svg class="uico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>マイページ<span class="badge"></span></a>}{hasCol && <a href={guideHref}>{t.nav.guide}</a>}{hasCol && <a href={calcHref}>{t.nav.calc}</a>}
+  <nav>{lang === 'ja' && <a id="nav-me" href="/account/"><svg class="uico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>マイページ<span class="badge"></span></a>}{hasGuide && <a href={guideHref}>{t.nav.guide}</a>}{hasGuide && <a href={calcHref}>{t.nav.calc}</a>}
     {<details class="lang" id="lang-menu"><summary aria-label={`${m.lang} / ${m.cur}`}>{lang.toUpperCase()} <span id="cur-now">{sym(cur0, lang)}</span></summary>
       <div><p>{m.lang}</p><div class="lq">{quick.map((l) => <a href={hrefOf(l)} hreflang={HTML_LANG[l]} lang={HTML_LANG[l]} data-l={l} aria-current={l === lang ? 'true' : undefined}>{LANG_NAME[l]}</a>)}</div>
         <p id="lang-near-h" hidden>{m.nearby}</p><div class="lq" id="lang-near" hidden></div>

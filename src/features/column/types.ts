@@ -18,17 +18,17 @@ export interface ColUI {
   tips: string; faq: string; src: string; more: string; use: string; all: string; read: string;
   checked: (d: string) => string;
   idxTitle: string; idxDesc: string; idxLead: string;
-  faqTitle: string; faqDesc: string; faqLead: string; faqLink: string; faqTool: string; faqBy: string;
+  faqTitle: string; faqDesc: string; faqLead: string; faqTool: string; faqBy: string;
   related: string; footer: string;
 }
-/** 追加言語の解説記事まわり一式。記事は GLOBAL_SLUGS の12本、図の文字は使う図だけ。 */
+/** 追加言語の解説記事まわり一式。記事は GLOBAL_SLUGS の10本、図の文字は使う図だけ。 */
 export interface LangPack {
   articles: Translation[];
   ui: ColUI;
   toolFaq: { q: string; a: string }[];
   /** 使い方ページ・計算方法ページなど、画面の文言(英語を土台に上書き) */
   dict: Pick<import('../../i18n').Dict, 'guidePage' | 'calcPage' | 'warnMore'> & { nav: Pick<import('../../i18n').Dict['nav'], 'guide' | 'calc'> };
-  /** 使い方ページ下の記事リンク [slug, 見出し] */
+  /** 使い方ページ下の記事リンク [slug, 見出し]。記事を公開していない間は使わない */
   links: [string, string][];
   /** 既存の図(FigId)の文字 */
   fig: Record<string, S>;

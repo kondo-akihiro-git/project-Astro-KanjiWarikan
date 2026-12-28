@@ -13,7 +13,7 @@ export const PACK: LangPack = {
     idxTitle: 'Guides pour les organisateurs d’événements', idxDesc: 'Guides pour les organisateurs : partage échelonné de l’addition, coefficients pour les supérieurs, façons de payer dans différents pays, origine de « going Dutch » et plus encore. Avec sources.',
     idxLead: 'Les sources sont indiquées à la fin de chaque article. Ce sont des exemples, pas des règles : décidez ensemble au sein du groupe. Les exemples utilisent le yen japonais (¥), car le site est né au Japon.',
     faqTitle: 'Questions fréquentes : partager l’addition et collecter l’argent', faqDesc: 'Réponses aux questions courantes sur le partage de l’addition, la collecte de l’argent et les arrondis, ainsi que sur l’utilisation de Kanji Warikan. Sources dans chaque article.',
-    faqLead: 'Questions courantes des organisateurs sur le partage de l’addition et la collecte. Les détails sont dans chaque article.', faqLink: 'En savoir plus', faqTool: 'À propos de cet outil', faqBy: 'Questions de chaque article',
+    faqLead: 'Questions courantes des organisateurs sur le partage de l’addition et la collecte. Les détails sont dans chaque article.', faqTool: 'À propos de cet outil', faqBy: 'Questions de chaque article',
     related: 'Liés', footer: 'Articles et questions fréquentes',
   },
   toolFaq: [

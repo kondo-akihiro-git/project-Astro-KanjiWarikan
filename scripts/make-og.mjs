@@ -1,6 +1,6 @@
-/* global console */
+/* global console, process */
 // 解説記事のSNS共有用画像(1200x630)を、ビルド済みの dist から作る。
-// 使い方: npm run build && node scripts/make-og.mjs   (記事を変えたら作り直してコミット)
+// 使い方: npm run build && node scripts/make-og.mjs [記事のslug ...]   (slugを書くとその記事だけ。記事を変えたら作り直してコミット)
 import { chromium } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 
@@ -8,7 +8,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 const logoSrc = `data:image/svg+xml;base64,${readFileSync('public/logo.svg').toString('base64')}`;
 const brand = () => `<span style="display:inline-flex;align-items:baseline;gap:0.04em;color:#fff"><img src="${logoSrc}" style="height:1.25em;width:1.08em;flex:none;transform:translateY(.17em)"><span>幹事ワリカン</span></span>`;
 
-const slugs = readdirSync('dist/column', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const only = process.argv.slice(2);
+const slugs = only.length ? only : readdirSync('dist/column', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const s of slugs) {
@@ -23,8 +24,10 @@ for (const s of slugs) {
   console.log(s);
 }
 // サイト全体の共有画像(og.png)
+if (!only.length) {
 await p.setContent(`<body style="margin:0;width:1200px;height:630px;background:#0f766e;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
 <div style="font-size:110px;font-weight:800">${brand()}</div>
 <div style="color:#d1fae5;font-size:38px;font-weight:700">幹事の利益・割引から、参加費を自動で計算</div></body>`);
 await p.screenshot({ path: 'public/og.png' });
+}
 await b.close();

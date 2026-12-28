@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Poradniki dla organizatorów spotkań', idxDesc: 'Poradniki dla organizatorów: schodkowy podział rachunku, mnożniki dla przełożonych, jak płaci się w różnych krajach, pochodzenie «going Dutch» i więcej. Ze źródłami.',
     idxLead: 'Źródła podano na końcu każdego artykułu. To przykłady, a nie zasady: zdecydujcie razem w swojej grupie. Przykłady liczone są w jenach japońskich (¥), bo serwis powstał w Japonii.',
     faqTitle: 'Najczęstsze pytania: dzielenie rachunku i zbieranie pieniędzy', faqDesc: 'Odpowiedzi na częste pytania o dzielenie rachunku, zbieranie pieniędzy i zaokrąglanie oraz o to, jak korzystać z Kanji Warikan. Każdy artykuł ma źródła.',
-    faqLead: 'Najczęstsze pytania organizatorów o dzielenie rachunku i zbieranie pieniędzy. Szczegóły są w poszczególnych artykułach.', faqLink: 'Czytaj dalej', faqTool: 'O tym narzędziu', faqBy: 'Pytania z poszczególnych artykułów',
+    faqLead: 'Najczęstsze pytania organizatorów o dzielenie rachunku i zbieranie pieniędzy. Szczegóły są w poszczególnych artykułach.', faqTool: 'O tym narzędziu', faqBy: 'Pytania z poszczególnych artykułów',
     related: 'Powiązane', footer: 'Artykuły i najczęstsze pytania',
   },
   toolFaq: [

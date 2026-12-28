@@ -296,7 +296,7 @@ test('解説記事・FAQ: 英韓中でも記事と構造化データがあり、
   expect(sm).toContain('/faq/');
 });
 
-test('追加言語: 20言語の切替・通貨が使え、アラビア語は右から左で記事も出る', async ({ page, request }) => {
+test('追加言語: 20言語の切替・通貨が使え、アラビア語は右から左で使い方も出る', async ({ page, request }) => {
   await page.goto('/th/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'th');
   await page.fill('#people', '10'); // 既定は5人。例の数字は10人で計算
@@ -310,22 +310,31 @@ test('追加言語: 20言語の切替・通貨が使え、アラビア語は右�
   await page.fill('#people', '10'); // 既定は5人。例の数字は10人で計算
   await page.fill('#expense', '3000000'); await page.fill('#people', '10'); await page.click('#go');
   await expect(page.locator('#r-guest')).toContainText('₫');
-  expect((await request.get('/ar/column/')).status()).toBe(200);
-  await page.goto('/ar/column/keisha-warikan/');
+  await page.goto('/ar/guide/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('main svg').first()).toBeVisible();
+  await expect(page.locator('.bubble')).toBeVisible();
   expect((await request.get('/zh-tw/')).status()).toBe(200);
 });
 
-test('追加言語の記事(es): 日本の制度に依存しない記事だけがあり、ない記事へはリンクしない', async ({ page, request }) => {
-  await page.goto('/es/column/');
-  await expect(page.locator('h1')).toContainText('Guías');
-  await expect(page.locator('main section.sec, .sec')).toHaveCount(10);
-  await page.goto('/es/column/keisha-warikan/');
-  await expect(page.locator('h1')).toContainText('escalonada');
-  expect((await request.get('/es/column/bonenkai-zeikin/')).status()).toBe(404);
+test('公開をやめた記事と、追加言語の記事・FAQは、近いページへ転送する', async ({ page, request }) => {
+  for (const [from, to] of [['/es/column/', '/es/'], ['/ar/column/keisha-warikan/', '/ar/'], ['/zh-tw/faq/', '/zh-tw/'], ['/es/faq', '/es/'], ['/column/wbgt-event', '/column/'], ['/column/wbgt-event/', '/column/'], ['/column/kaisha-nomikai-1man/', '/column/bonenkai-zeikin/'], ['/ko/column/kyusei-alcohol/', '/ko/column/jun-arukoru/']] as const) {
+    const r = await request.get(from, { maxRedirects: 0 });
+    expect(r.status(), from).toBe(301);
+    expect(new URL(r.headers()['location']!, 'http://localhost:4321').pathname, from).toBe(to);
+    expect((await request.get(from)).status(), from).toBe(200);
+  }
   await page.goto('/es/guide/');
   await expect(page.locator('.bubble .bub-n')).toContainText('Paso');
+  await expect(page.locator('a[href*="/column/"], a[href*="/faq/"]')).toHaveCount(0);
+});
+
+test('FAQ: 答えはツールの質問だけに載せ、記事の質問は記事へ案内する', async ({ page, request }) => {
+  await page.goto('/faq/');
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
+  expect(ld.mainEntity.length).toBe(9);
+  const links = await page.locator('main .sec ul a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
+  expect(links.length).toBeGreaterThan(20);
+  for (const h of links) expect((await request.get(h)).status(), h).toBe(200);
 });
 
 test('スマホ: 入力欄はすべて16px以上(iPhoneがフォーカス時に勝手に拡大しない)', async ({ page }, info) => {
@@ -380,17 +389,22 @@ test('Googleログイン: 未設定ならボタンを出さず、直接開いて
 test('検索と広告の対象: 日本語の中身のあるページだけ', async ({ request }) => {
   const sm = await (await request.get('/sitemap.xml')).text();
   const locs = [...sm.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]!);
-  expect(locs.length).toBeGreaterThan(30);
+  expect(locs.length).toBeGreaterThan(25);
   expect(locs.filter((l) => /^\/[a-z]{2,3}(-tw)?\//.test(l) && !/^\/faq\//.test(l))).toEqual([]);
   expect(locs).not.toContain('/account/');
   expect(locs).not.toContain('/column/wbgt-event/');
-  for (const l of locs) expect(await (await request.get(l)).text(), l).not.toContain('content="noindex"');
-  for (const p of ['/account/', '/en/', '/th/column/keisha-warikan/', '/column/wbgt-event/', '/contact/', '/privacy/', '/terms/'])
+  for (const l of locs) {
+    const res = await request.get(l, { maxRedirects: 0 });
+    expect(res.status(), l).toBe(200);
+    expect(await res.text(), l).not.toContain('content="noindex"');
+  }
+  for (const p of ['/account/', '/en/', '/th/', '/en/column/keisha-warikan/', '/contact/', '/privacy/', '/terms/'])
     expect(await (await request.get(p)).text(), p).not.toContain('adsbygoogle.js');
 });
 
-test('トップと記事に早見表があり、画面からはみ出さない', async ({ page }) => {
-  for (const p of ['/', '/en/', '/column/keisha-warikan/', '/column/joshi-futan/', '/column/hasuu-shori/']) {
+test('トップと記事に早見表があり、画面からはみ出さない', async ({ page }, info) => {
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 375, height: 800 });
+  for (const p of ['/', '/en/', '/column/keisha-warikan/', '/column/joshi-futan/', '/column/hasuu-shori/', '/column/warikan-kizami/']) {
     await page.goto(p);
     await expect(page.locator('.tbl table')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(0);
