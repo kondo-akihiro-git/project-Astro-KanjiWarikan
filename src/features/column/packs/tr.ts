@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Etkinlik düzenleyenler için rehber', idxDesc: 'Düzenleyenler için rehber: kademeli hesap bölüşümü, üstler için çarpanlar, farklı ülkelerde nasıl ödendiği, «going Dutch» deyiminin kökeni ve daha fazlası. Kaynaklarıyla birlikte.',
     idxLead: 'Kaynaklar her yazının sonunda yer alır. Bunlar örnektir, kural değildir: grubunuzla birlikte karar verin. Site Japonya’da doğduğu için örnekler Japon yeni (¥) ile hesaplanır.',
     faqTitle: 'Sık sorulan sorular: hesabı bölmek ve para toplamak', faqDesc: 'Hesabı bölme, para toplama ve yuvarlama hakkında sık sorulan soruların yanıtları ve Kanji Warikan’ın nasıl kullanılacağı. Her yazıda kaynaklar var.',
-    faqLead: 'Düzenleyenlerin hesabı bölme ve para toplama hakkında sık sorduğu sorular. Ayrıntılar her yazıdadır.', faqLink: 'Devamını oku', faqTool: 'Bu araç hakkında', faqBy: 'Her yazıdan sorular',
+    faqLead: 'Düzenleyenlerin hesabı bölme ve para toplama hakkında sık sorduğu sorular. Ayrıntılar her yazıdadır.', faqTool: 'Bu araç hakkında', faqBy: 'Her yazıdan sorular',
     related: 'İlgili', footer: 'Yazılar ve sık sorulan sorular',
   },
   toolFaq: [

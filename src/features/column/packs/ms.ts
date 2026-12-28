@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Panduan untuk penganjur majlis', idxDesc: 'Panduan untuk penganjur: bayaran berperingkat, pengganda untuk pegawai atasan, cara membayar di pelbagai negara, asal-usul «going Dutch» dan banyak lagi. Disertakan sumber.',
     idxLead: 'Sumber disenaraikan di hujung setiap artikel. Ini contoh, bukan peraturan: putuskan bersama kumpulan anda. Contoh dikira dalam yen Jepun (¥) kerana laman ini bermula di Jepun.',
     faqTitle: 'Soalan lazim: membahagi bil dan mengutip wang', faqDesc: 'Jawapan kepada soalan lazim tentang membahagi bil, mengutip wang dan pembundaran, serta cara menggunakan Kanji Warikan. Setiap artikel ada sumber.',
-    faqLead: 'Soalan lazim penganjur tentang membahagi bil dan mengutip wang. Butiran ada dalam setiap artikel.', faqLink: 'Baca lagi', faqTool: 'Tentang alat ini', faqBy: 'Soalan daripada setiap artikel',
+    faqLead: 'Soalan lazim penganjur tentang membahagi bil dan mengutip wang. Butiran ada dalam setiap artikel.', faqTool: 'Tentang alat ini', faqBy: 'Soalan daripada setiap artikel',
     related: 'Berkaitan', footer: 'Artikel dan soalan lazim',
   },
   toolFaq: [

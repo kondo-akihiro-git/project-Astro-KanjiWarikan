@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Guide per chi organizza gli eventi', idxDesc: 'Guide per chi organizza: conto diviso a scaglioni, coefficienti per i superiori, come si paga nei vari paesi, l’origine di «going Dutch» e altro. Con le fonti.',
     idxLead: 'Le fonti sono indicate in fondo a ogni articolo. Sono esempi, non regole: decidete insieme al vostro gruppo. Gli esempi sono calcolati in yen giapponesi (¥) perché il sito nasce in Giappone.',
     faqTitle: 'Domande frequenti: dividere il conto e raccogliere i soldi', faqDesc: 'Risposte alle domande frequenti su come dividere il conto, raccogliere i soldi e arrotondare, e su come usare Kanji Warikan. Ogni articolo ha le sue fonti.',
-    faqLead: 'Le domande più frequenti di chi organizza su come dividere il conto e raccogliere i soldi. I dettagli sono in ogni articolo.', faqLink: 'Leggi di più', faqTool: 'Su questo strumento', faqBy: 'Domande dai singoli articoli',
+    faqLead: 'Le domande più frequenti di chi organizza su come dividere il conto e raccogliere i soldi. I dettagli sono in ogni articolo.', faqTool: 'Su questo strumento', faqBy: 'Domande dai singoli articoli',
     related: 'Correlati', footer: 'Articoli e domande frequenti',
   },
   toolFaq: [

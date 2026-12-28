@@ -8,7 +8,7 @@ const jaOnly = ['/guide/tips/'];
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://kanji-warikan.pages.dev')).toString().replace(/\/$/, '');
   const urls = localized.map((p) => {
-    const ls = langsFor(p).filter((l) => isIndexed(l, p));
+    const ls = langsFor(p).filter((l) => isIndexed(l));
     const links = ls.length < 2 ? '' : ls.map((l) => `<xhtml:link rel="alternate" hreflang="${HTML_LANG[l]}" href="${base}${localePath(l, p)}"/>`).join('') +
       `<xhtml:link rel="alternate" hreflang="x-default" href="${base}${p}"/>`;
     return ls.map((l) => `<url><loc>${base}${localePath(l, p)}</loc>${links}</url>`).join('\n');

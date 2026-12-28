@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: '寫給主揪的解說文章', idxDesc: '差額AA制、年會費用與稅、各國付錢習慣、「Going Dutch」的由來等，對主揪有用的解說文章列表。附來源。',
     idxLead: '查閱的來源列在每篇文章末尾。這只是決定方式的一個例子，請和參加者討論後決定。範例以日圓計算，因為本站發源於日本。',
     faqTitle: '常見問題（主揪的AA制・收錢）', faqDesc: '整理了本工具的用法，以及AA制、收錢、四捨五入等常見問題。每篇文章都附來源。',
-    faqLead: '整理了主揪在AA制和收錢時常見的問題。詳細請看各篇文章。', faqLink: '詳細文章', faqTool: '關於本工具', faqBy: '各篇文章的問題',
+    faqLead: '整理了主揪在AA制和收錢時常見的問題。詳細請看各篇文章。', faqTool: '關於本工具', faqBy: '各篇文章的問題',
     related: '相關', footer: '解說文章・常見問題',
   },
   toolFaq: [

@@ -36,6 +36,20 @@ export function roundingShort(n: number) {
   return { rate: (lack.length / steps) * 100, avg: lack.reduce((a, b) => a + b, 0) / lack.length, max: Math.max(...lack) };
 }
 
+/** 1人分を unit 円単位で切り上げて集めたときの余り。1人3,000円以上6,000円未満の費用を10円刻みで全部計算する */
+export function leftover(n: number, unit: number) {
+  let sum = 0, max = 0, over = 0, cases = 0, maxRate = 0;
+  for (let expense = 3000 * n; expense < 6000 * n; expense += 10) {
+    const r = calculate({ expense, people: n, organizers: 1, discount: 0, profit: 0, profitMode: 'total', unit });
+    if (!r.ok) throw new Error('余りの試算: 計算できない条件です');
+    sum += r.actualProfit; max = Math.max(max, r.actualProfit); cases++;
+    maxRate = Math.max(maxRate, r.actualProfit / expense);
+    if (r.actualProfit * 10 >= expense) over++; // 費用の1割以上
+  }
+  return { avg: sum / cases, max, overRate: (over / cases) * 100, maxRate: maxRate * 100, cases };
+}
+export const KIZAMI = { people: [5, 8, 10, 15, 20, 30], units: [100, 500, 1000] } as const;
+
 const pick = (l: L4, t: T4) => t[l];
 
 const MAKE: Record<string, (l: L4) => Table> = {
@@ -74,6 +88,12 @@ const MAKE: Record<string, (l: L4) => Table> = {
     head: [pick(l, { ja: '幹事の利益', en: 'Profit', ko: '간사의 이익', zh: '组织者利润' }), pick(l, { ja: '幹事も同じ金額', en: 'Organizer pays the same', ko: '간사도 같은 금액', zh: '组织者付相同金额' }), pick(l, { ja: '幹事は無料', en: 'Organizer pays nothing', ko: '간사 무료', zh: '组织者免费' })],
     rows: [0, 1000, 2000, 3000, 4500, 6000].map((p) => [y(p, l), ...[0, 100].map((d) => { const g = run(30000, 10, 1, d, p).guestPrice; return `${y(g, l)} (${times[l](g / 3000)})`; })]),
     note: pick(l, { ja: '100円単位の切り上げ。かっこの中は基本料金3,000円に対する倍率です。', en: 'Rounded up to 100 yen. Brackets show the ratio to the basic 3,000 yen.', ko: '100엔 단위 올림. 괄호 안은 기본 요금 3,000엔에 대한 배율입니다.', zh: '按100日元向上取整。括号内是相对基本费用3,000日元的倍数。' }),
+  }),
+  'warikan-kizami': (l) => ({
+    caption: pick(l, { ja: '早見表: 切り上げの単位ごとの余り(平均 / 最大)', en: 'Table: leftover by rounding step (average / largest)', ko: '표: 올림 단위별 남는 돈(평균 / 최대)', zh: '速查表：不同取整单位的余额（平均 / 最大）' }),
+    head: [pick(l, { ja: '総人数', en: 'Group size', ko: '총 인원', zh: '总人数' }), ...KIZAMI.units.map((u) => pick(l, { ja: `${y(u, l)}単位`, en: `${y(u, l)} steps`, ko: `${y(u, l)} 단위`, zh: `${y(u, l)}单位` }))],
+    rows: KIZAMI.people.map((n) => [people[l](n), ...KIZAMI.units.map((u) => { const r = leftover(n, u); return `${y(r.avg, l)} / ${y(r.max, l)}`; })]),
+    note: pick(l, { ja: '1人3,000円以上6,000円未満になる費用を、10円刻みで全部計算した結果です。', en: 'Every bill in 10-yen steps where the share is 3,000 to under 6,000 yen.', ko: '1인 3,000엔 이상 6,000엔 미만이 되는 비용을 10엔 간격으로 모두 계산한 결과입니다.', zh: '人均3,000日元以上、不满6,000日元的费用，以10日元为一档全部计算的结果。' }),
   }),
   home: (l) => ({
     caption: pick(l, { ja: '割り勘の早見表(1人分・100円単位で切り上げ)', en: 'Split-the-bill table (per person, rounded up to 100 yen)', ko: '더치페이 빠른 표(1인분, 100엔 단위 올림)', zh: 'AA制速查表（每人金额，按100日元向上取整）' }),

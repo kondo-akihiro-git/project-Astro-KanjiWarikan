@@ -12,7 +12,7 @@ export const PACK: LangPack = {
     idxTitle: 'Mga gabay para sa mga tagapag-ayos ng salu-salo', idxDesc: 'Mga gabay para sa mga tagapag-ayos: hatian ng bayad na may antas, mga multiplier para sa nakatataas, kung paano nagbabayad sa iba’t ibang bansa, pinagmulan ng «going Dutch» at iba pa. May kasamang mga pinagmulan.',
     idxLead: 'Nasa dulo ng bawat artikulo ang mga pinagmulan. Mga halimbawa ang mga ito, hindi mga patakaran: magpasya kayo ng inyong grupo. Kinukuwenta ang mga halimbawa sa yen ng Japan (¥) dahil sa Japan nagsimula ang site na ito.',
     faqTitle: 'Mga madalas itanong: paghahati ng bayarin at pangongolekta ng pera', faqDesc: 'Mga sagot sa karaniwang tanong tungkol sa paghahati ng bayarin, pangongolekta ng pera at pag-round, at kung paano gamitin ang Kanji Warikan. May mga pinagmulan ang bawat artikulo.',
-    faqLead: 'Mga madalas itanong ng mga tagapag-ayos tungkol sa paghahati ng bayarin at pangongolekta ng pera. Nasa bawat artikulo ang mga detalye.', faqLink: 'Magbasa pa', faqTool: 'Tungkol sa tool na ito', faqBy: 'Mga tanong mula sa bawat artikulo',
+    faqLead: 'Mga madalas itanong ng mga tagapag-ayos tungkol sa paghahati ng bayarin at pangongolekta ng pera. Nasa bawat artikulo ang mga detalye.', faqTool: 'Tungkol sa tool na ito', faqBy: 'Mga tanong mula sa bawat artikulo',
     related: 'Kaugnay', footer: 'Mga artikulo at madalas itanong',
   },
   toolFaq: [

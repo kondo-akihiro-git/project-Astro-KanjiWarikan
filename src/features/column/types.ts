@@ -18,7 +18,7 @@ export interface ColUI {
   tips: string; faq: string; src: string; more: string; use: string; all: string; read: string;
   checked: (d: string) => string;
   idxTitle: string; idxDesc: string; idxLead: string;
-  faqTitle: string; faqDesc: string; faqLead: string; faqLink: string; faqTool: string; faqBy: string;
+  faqTitle: string; faqDesc: string; faqLead: string; faqTool: string; faqBy: string;
   related: string; footer: string;
 }
 /** 追加言語の解説記事まわり一式。記事は GLOBAL_SLUGS の12本、図の文字は使う図だけ。 */
