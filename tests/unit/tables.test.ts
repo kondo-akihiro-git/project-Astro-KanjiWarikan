@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bossSplit, KIZAMI, leftover, roundingShort, TABLE_SLUGS, tableOf } from '../../src/features/column/tables';
 import { SLUGS } from '../../src/features/column';
 import { calculate } from '../../src/features/calculator/calc';
-import { isIndexed, langsFor } from '../../src/i18n';
+import { COLUMN_LANGS, isIndexed, LANGS, langsFor } from '../../src/i18n';
 
 const row = (slug: string, first: string) => tableOf(slug, 'ja')!.rows.find((r) => r[0] === first)!.join(' ');
 
@@ -61,10 +61,19 @@ describe('検索と広告の対象', () => {
   });
   it('やめた記事は残っておらず、転送先が実在する', () => {
     const lines = readFileSync('public/_redirects', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(' '));
-    expect(lines.length).toBe(60);
+    const froms = new Set(lines.map((l) => l[0]));
+    const gone = ['wbgt-event', 'bbq-shokuchudoku', 'allergy-kanji', 'kyusei-alcohol', 'insyu-shuhensha', 'tabenokoshi-3010', 'kaisha-nomikai-1man'];
+    const want = [
+      ...['', '/en', '/ko', '/zh'].flatMap((l) => gone.map((g) => `${l}/column/${g}`)),
+      ...LANGS.filter((l) => !COLUMN_LANGS.includes(l)).flatMap((l) => [`/${l}/column`, `/${l}/faq`]),
+    ].flatMap((u) => [u, `${u}/*`]);
+    const star = lines.findIndex((l) => l[0]!.includes('*'));
+    expect(lines.slice(star).every((l) => l[0]!.includes('*'))).toBe(true); // 固定の行が先
+    expect(lines.length - star).toBeLessThanOrEqual(100);
+    expect([...froms].sort()).toEqual(want.sort());
     for (const [from, to, code] of lines) {
       expect(code).toBe('301');
-      const s = /\/column\/([^/*]+)\//.exec(from!)?.[1];
+      const s = /\/column\/([^/*]+)/.exec(from!)?.[1];
       if (s) expect(SLUGS).not.toContain(s);
       const t = /\/column\/([^/]+)\/$/.exec(to!)?.[1];
       if (t) expect(SLUGS).toContain(t);

@@ -1,11 +1,11 @@
-/** 元から全記事(21本)がある言語 */
+/** 元から全記事がある言語 */
 export const CORE_ART = ['ja', 'en', 'ko', 'zh'] as const;
 /** 使い方・計算方法・運営者情報などのページがある言語 */
 export const ARTICLE_LANGS = ['ja', 'en', 'ko', 'zh', 'es', 'pt', 'fr', 'de', 'id', 'vi', 'th', 'hi', 'ru', 'tr', 'it', 'pl', 'ms', 'fil', 'zh-tw', 'ar'] as const;
 /** 解説記事とFAQを公開する言語。ほかの言語は英語版の訳だけで独自の内容がないため公開せず、その言語のトップへ転送する(public/_redirects)。
  *  文章は packs/ に残してあり、見直してからここに足すと戻せる */
 export const COLUMN_LANGS: readonly Lang[] = CORE_ART;
-/** 追加の言語の文章がある記事: 日本の制度や硬貨に依存せず、どの国の読者にも役立つ12本 */
+/** 追加の言語の文章がある記事: 日本の制度や硬貨に依存せず、どの国の読者にも役立つ10本 */
 export const GLOBAL_SLUGS = ['keisha-warikan', 'joshi-futan', 'sekai-warikan', 'going-dutch', 'warikan-rekishi', 'nomanai-hito', 'jun-arukoru', 'kanji-shukin-tips', 'kousei-haibun', 'kaihi-takasugi'] as const;
 export const hasSlug = (lang: Lang, slug: string) => (CORE_ART as readonly string[]).includes(lang) || (GLOBAL_SLUGS as readonly string[]).includes(slug);
 

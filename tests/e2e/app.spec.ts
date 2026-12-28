@@ -317,7 +317,7 @@ test('追加言語: 20言語の切替・通貨が使え、アラビア語は右�
 });
 
 test('公開をやめた記事と、追加言語の記事・FAQは、近いページへ転送する', async ({ page, request }) => {
-  for (const [from, to] of [['/es/column/', '/es/'], ['/ar/column/keisha-warikan/', '/ar/'], ['/zh-tw/faq/', '/zh-tw/'], ['/column/wbgt-event/', '/column/'], ['/column/kaisha-nomikai-1man/', '/column/bonenkai-zeikin/'], ['/ko/column/kyusei-alcohol/', '/ko/column/jun-arukoru/']] as const) {
+  for (const [from, to] of [['/es/column/', '/es/'], ['/ar/column/keisha-warikan/', '/ar/'], ['/zh-tw/faq/', '/zh-tw/'], ['/es/faq', '/es/'], ['/column/wbgt-event', '/column/'], ['/column/wbgt-event/', '/column/'], ['/column/kaisha-nomikai-1man/', '/column/bonenkai-zeikin/'], ['/ko/column/kyusei-alcohol/', '/ko/column/jun-arukoru/']] as const) {
     const r = await request.get(from, { maxRedirects: 0 });
     expect(r.status(), from).toBe(301);
     expect(new URL(r.headers()['location']!, 'http://localhost:4321').pathname, from).toBe(to);
