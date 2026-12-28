@@ -90,10 +90,10 @@ const MAKE: Record<string, (l: L4) => Table> = {
     note: pick(l, { ja: '100円単位の切り上げ。かっこの中は基本料金3,000円に対する倍率です。', en: 'Rounded up to 100 yen. Brackets show the ratio to the basic 3,000 yen.', ko: '100엔 단위 올림. 괄호 안은 기본 요금 3,000엔에 대한 배율입니다.', zh: '按100日元向上取整。括号内是相对基本费用3,000日元的倍数。' }),
   }),
   'warikan-kizami': (l) => ({
-    caption: pick(l, { ja: '早見表: 切り上げの単位ごとの余り(平均 / 最大)', en: 'Table: leftover by rounding step (average / largest)', ko: '표: 올림 단위별 남는 돈(평균 / 최대)', zh: '速查表：不同取整单位的余额（平均 / 最大）' }),
-    head: [pick(l, { ja: '総人数', en: 'Group size', ko: '총 인원', zh: '总人数' }), ...KIZAMI.units.map((u) => pick(l, { ja: `${y(u, l)}単位`, en: `${y(u, l)} steps`, ko: `${y(u, l)} 단위`, zh: `${y(u, l)}单位` }))],
-    rows: KIZAMI.people.map((n) => [people[l](n), ...KIZAMI.units.map((u) => { const r = leftover(n, u); return `${y(r.avg, l)} / ${y(r.max, l)}`; })]),
-    note: pick(l, { ja: '1人3,000円以上6,000円未満になる費用を、10円刻みで全部計算した結果です。', en: 'Every bill in 10-yen steps where the share is 3,000 to under 6,000 yen.', ko: '1인 3,000엔 이상 6,000엔 미만이 되는 비용을 10엔 간격으로 모두 계산한 결과입니다.', zh: '人均3,000日元以上、不满6,000日元的费用，以10日元为一档全部计算的结果。' }),
+    caption: pick(l, { ja: '早見表: 切り上げの単位ごとの、余りの平均', en: 'Table: average leftover by rounding step', ko: '표: 올림 단위별 남는 돈의 평균', zh: '速查表：不同取整单位的平均余额' }),
+    head: [pick(l, { ja: '総人数', en: 'Group size', ko: '총 인원', zh: '总人数' }), ...KIZAMI.units.map((u) => pick(l, { ja: `${u.toLocaleString('en-US')}円単位`, en: `${y(u, l)} steps`, ko: `${y(u, l)} 단위`, zh: `${y(u, l)}单位` }))],
+    rows: KIZAMI.people.map((n) => [people[l](n), ...KIZAMI.units.map((u) => y(leftover(n, u).avg, l))]),
+    note: pick(l, { ja: '1人3,000円以上6,000円未満になる費用を、10円刻みで全部計算した平均です。最大は、平均の約2倍です。', en: 'Every bill in 10-yen steps where the share is 3,000 to under 6,000 yen. The largest is about twice the average.', ko: '1인 3,000엔 이상 6,000엔 미만이 되는 비용을 10엔 간격으로 모두 계산한 평균입니다. 최대는 평균의 약 2배입니다.', zh: '人均3,000日元以上、不满6,000日元的费用，以10日元为一档全部计算的平均值。最大值约为平均值的2倍。' }),
   }),
   home: (l) => ({
     caption: pick(l, { ja: '割り勘の早見表(1人分・100円単位で切り上げ)', en: 'Split-the-bill table (per person, rounded up to 100 yen)', ko: '더치페이 빠른 표(1인분, 100엔 단위 올림)', zh: 'AA制速查表（每人金额，按100日元向上取整）' }),

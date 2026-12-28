@@ -4,7 +4,7 @@ export const EN_B4: Translation[] = [
   {
     slug: 'warikan-kizami',
     title: 'Round a Split Bill to 100, 500 or 1,000 Yen? | Leftovers Calculated for 79,200 Cases',
-    description: 'How much is left over when each share is rounded up to 100, 500 or 1,000 yen? We calculated 79,200 cases for groups of 5 to 30 and list the average and largest leftover, plus how to choose.',
+    description: 'How much is left over when each share is rounded up to 100, 500 or 1,000 yen? We calculated 79,200 cases for groups of 5 to 30 and list the average leftover by group size, plus how to choose.',
     lead: 'Collecting in 1,000 yen steps is easy, but it leaves more money over. We calculated exactly how much, using the same code as our calculator.',
     sections: [
       { h: 'What we calculated', p: [

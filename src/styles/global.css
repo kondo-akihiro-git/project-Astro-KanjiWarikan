@@ -508,3 +508,4 @@ html.kw-in #save-note{display:none}
 .home-info .sec ol{margin:4px 0;padding-left:20px}
 .doc .byline{font-size:.78rem;color:var(--sub);margin:0 0 6px}
 @media (max-width:480px){.doc .tbl table{font-size:.74rem}}
+@media (max-width:400px){.doc .tbl table{font-size:.7rem}.doc .tbl th,.doc .tbl td{padding:6px 2px}}
