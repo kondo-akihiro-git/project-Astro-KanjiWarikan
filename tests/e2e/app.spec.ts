@@ -403,7 +403,7 @@ test('検索と広告の対象: 日本語の中身のあるページだけ', asy
 });
 
 test('トップと記事に早見表があり、画面からはみ出さない', async ({ page }, info) => {
-  if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 800 });
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 375, height: 800 });
   for (const p of ['/', '/en/', '/column/keisha-warikan/', '/column/joshi-futan/', '/column/hasuu-shori/', '/column/warikan-kizami/']) {
     await page.goto(p);
     await expect(page.locator('.tbl table')).toHaveCount(1);
