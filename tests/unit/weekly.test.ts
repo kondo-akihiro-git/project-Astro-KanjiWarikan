@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { habitatReport, parseStore } from '../../functions/_lib/habitat';
 import { lastSlot, sendWeekly, weeklyMail } from '../../functions/_lib/weekly';
+import { parseVideo, videoReport } from '../../functions/_lib/video';
 import type { D1Database, Env } from '../../functions/_lib/types';
 
 /** 本物のSQLiteで、D1 と同じ呼び方をまねる(SQLの間違いも見つけるため) */
@@ -23,8 +24,9 @@ const FRI9 = Date.UTC(2026, 11, 25, 0, 0) / 1000; // 2026-12-25(金) 9:00 日本
 const store = async () => ({ users: null, rating: '0', version: '0.4.0' });
 const wait = async () => {}; // 待ち時間を飛ばす
 const hab = (e: Env, n: number) => habitatReport(e, n, store, wait);
-const send = (e: Env, n: number) => sendWeekly(e, n, hab, wait);
-const mail = (e: Env, n: number) => weeklyMail(e, n, hab, wait);
+const vid = async () => ({ subject: '再生123回', text: '動画は3本でした。' });
+const send = (e: Env, n: number) => sendWeekly(e, n, hab, wait, vid);
+const mail = (e: Env, n: number) => weeklyMail(e, n, hab, wait, vid);
 /** 指定した回数だけ失敗するDB(only に合うSQLだけ) */
 const flaky = (db: D1Database, times: number, only = /./): D1Database => {
   let left = times;
@@ -143,7 +145,7 @@ describe('本文', () => {
     expect(m.text).not.toMatch(/届かなくなったら|取得できませんでした|鍵の期限/);
   });
   it('いもむし側が失敗しても、幹事ワリカンは載る', async () => {
-    const m = await weeklyMail({ ...env(), HABITAT_DB: undefined }, FRI9, (e, n) => habitatReport(e, n, async () => { throw new Error('x'); }, wait), wait);
+    const m = await weeklyMail({ ...env(), HABITAT_DB: undefined }, FRI9, (e, n) => habitatReport(e, n, async () => { throw new Error('x'); }, wait), wait, vid);
     expect(m.text).toContain('閲覧は0回');
     expect(m.text).toContain('購入と利用の数は取得できませんでした。');
     expect(m.text).toContain('利用者数と評価は取得できませんでした。');
@@ -179,5 +181,66 @@ describe('いもむしの数字', () => {
     expect(parseStore(page('<span>1,234</span><span>ユーザー</span>')).users).toBe('1,234');
     expect(parseStore(page('<span>600万</span><span>ユーザー</span>')).users).toBe('600万');
     expect(() => parseStore('<html>別のページ</html>')).toThrow();
+  });
+});
+
+describe('アフィリ動画の欄', () => {
+  const body = (o: object = {}) => JSON.stringify({ generated_at: '2026-12-24T11:00:00+00:00', subject: '再生123回', text: '動画は3本でした。\n再生は123回です。', ...o });
+  it('いもむしの後に載り、件名の末尾にも付く', async () => {
+    const m = await mail(env(), FRI9);
+    expect(m.text.indexOf('【いもむし】')).toBeLessThan(m.text.indexOf('【アフィリ動画】\n動画は3本でした。'));
+    expect(m.subject).toMatch(/、いもむし 購入0件、アフィリ動画 再生123回$/);
+    expect(m.errors).toEqual([]);
+  });
+  it('48時間より古いときだけ、更新が止まっていると先頭に出す', () => {
+    const at = Date.parse('2026-12-24T11:00:00Z') / 1000;
+    expect(parseVideo(body(), at + 48 * 3600).text).toBe('動画は3本でした。\n再生は123回です。');
+    expect(parseVideo(body(), at + 48 * 3600 + 1).text).toMatch(/^Macからの更新が止まっています\(最終 12月24日\)。\n動画は3本/);
+    // 日付は日本時間で出す
+    expect(parseVideo(body({ generated_at: '2026-12-20T16:00:00Z' }), at).text).toContain('最終 12月21日');
+  });
+  it('長すぎる文字列は切り、件名の改行と制御文字は除く', () => {
+    const v = parseVideo(body({ subject: `再生\r\n1回\u0000${'あ'.repeat(60)}`, text: '😀'.repeat(2100) }), FRI9);
+    expect(v.subject).toMatch(/^再生 1回あ+…$/);
+    expect(Array.from(v.subject)).toHaveLength(41);
+    expect(v.text).toBe(`${'😀'.repeat(2000)}\n(長いため、以下は省略しました)`);
+  });
+  it.each([['HTML', '<html>404</html>'], ['null', 'null'], ['型違い', body({ text: 5 })], ['日時なし', body({ generated_at: undefined })], ['日時の形', body({ generated_at: 'きのう' })], ['時差なし', body({ generated_at: '2026-12-24T11:00:00' })], ['空の本文', body({ text: ' \n' })], ['大きすぎ', body({ text: 'a'.repeat(60_000) })]])('使えない内容は受け取らない: %s', (_n, b) => {
+    expect(() => parseVideo(b, FRI9)).toThrow();
+  });
+  it('一時的な失敗は読み直し、404が続けば例外にする', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', async () => (++n < 3 ? new Response('', { status: 503 }) : new Response(body())));
+    expect((await videoReport(FRI9, wait)).subject).toBe('再生123回');
+    vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+    await expect(videoReport(FRI9, wait)).rejects.toThrow('video 404');
+  });
+  describe('この欄だけ失敗し続けるとき', () => {
+    const bad = async () => { throw new Error('video 404'); };
+    const at = (e: Env, min: number) => sendWeekly(e, FRI9 + min * 60, hab, wait, bad);
+    it('9:20には割り勘といもむしが届く', async () => {
+      const sent = mockMail();
+      const e = env();
+      expect([await at(e, 0), await at(e, 10), await at(e, 20), await at(e, 30)]).toEqual(['failed', 'failed', 'sent', 'already']);
+      expect(sent).toHaveLength(1);
+      expect(sent[0].textContent).toContain('閲覧は0回');
+      expect(sent[0].textContent).toContain('有料版の購入は0件');
+      expect(sent[0].textContent).toContain('【アフィリ動画】\n取得できませんでした。');
+      expect(sent[0].subject).toMatch(/、アフィリ動画 取得できず$/);
+    });
+    it('9:20の送信自体が失敗しても、9:30にやり直して届く', async () => {
+      const e = env();
+      mockMail(500);
+      expect(await at(e, 20)).toBe('failed');
+      const sent = mockMail();
+      expect(await at(e, 30)).toBe('sent');
+      expect(sent).toHaveLength(1);
+    });
+    it('ほかの欄も欠けていれば、今までどおり9:50まで待つ', async () => {
+      const sent = mockMail();
+      const e = { ...env(), HABITAT_DB: undefined };
+      expect([await at(e, 40), await at(e, 50)]).toEqual(['failed', 'sent']);
+      expect(sent).toHaveLength(1);
+    });
   });
 });
