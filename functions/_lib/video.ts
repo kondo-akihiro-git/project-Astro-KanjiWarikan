@@ -19,7 +19,8 @@ export function parseVideo(body: string, now: number): Video {
   if (body.length > BODY_MAX) throw new Error('video too large');
   const j = JSON.parse(body) as { generated_at?: unknown; subject?: unknown; text?: unknown } | null;
   if (!j || typeof j.generated_at !== 'string' || typeof j.subject !== 'string' || typeof j.text !== 'string') throw new Error('video format');
-  const at = Date.parse(j.generated_at) / 1000;
+  // 時差の書かれていない日時は、どこの時刻か決められないので受け取らない
+  const at = /(Z|[+-]\d\d:?\d\d)$/.test(j.generated_at) ? Date.parse(j.generated_at) / 1000 : NaN;
   const subject = cut(j.subject.replace(/\s+/g, ' ').replace(CONTROL, '').trim(), SUBJECT_MAX, '…');
   const text = cut(j.text.replace(/\r\n?/g, '\n').replace(CONTROL, '').trim(), TEXT_MAX, '\n(長いため、以下は省略しました)');
   if (!Number.isFinite(at) || !subject || !text) throw new Error('video format');

@@ -12,6 +12,8 @@ const HOUR = 3600, DAY = 86400, WEEK = 7 * DAY;
 const LATE = 24 * HOUR;
 /** 欠けたデータがあるとき、ここまでは送らずに次の定期実行(10分おき)でやり直す。過ぎたら取れた分だけ送る */
 const PARTIAL = 50 * 60;
+/** アフィリ動画の欄だけが欠けたときは早めに切り上げる(送信自体が失敗したときの、やり直しの回を残すため) */
+const PARTIAL_VIDEO = 20 * 60;
 
 /** 直近の「金曜 0:00 UTC」。1970-01-01 は木曜なので、最初の金曜は 86400 秒 */
 export const lastSlot = (now: number) => Math.floor((now - DAY) / WEEK) * WEEK + DAY;
@@ -19,8 +21,8 @@ export const lastSlot = (now: number) => Math.floor((now - DAY) / WEEK) * WEEK +
 type Habitat = (env: Env, now: number, store?: undefined, wait?: Wait) => ReturnType<typeof habitatReport>;
 type VideoFn = typeof videoReport;
 
-/** 1通分の件名と本文。errors が空なら全部そろっている */
-export async function weeklyMail(env: Env, now: number, habitat: Habitat = habitatReport, wait?: Wait, video: VideoFn = videoReport): Promise<{ subject: string; text: string; errors: string[] }> {
+/** 1通分の件名と本文。errors が空なら全部そろっている。hold は、欠けたまま送らずに待つ秒数 */
+export async function weeklyMail(env: Env, now: number, habitat: Habitat = habitatReport, wait?: Wait, video: VideoFn = videoReport): Promise<{ subject: string; text: string; errors: string[]; hold: number }> {
   const errors: string[] = [];
   const miss = (what: string) => (e: unknown) => { errors.push(`${what}: ${String(e)}`); return null; };
   const [w, h, v] = await Promise.all([
@@ -29,6 +31,7 @@ export async function weeklyMail(env: Env, now: number, habitat: Habitat = habit
     video(now, wait).catch(miss('アフィリ動画')),
   ]);
   if (h) errors.push(...h.errors);
+  const hold = !errors.length ? 0 : !v && errors.length === 1 ? PARTIAL_VIDEO : PARTIAL;
   const md = (sec: number) => { const d = new Date((sec + 9 * HOUR) * 1000); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
   const left = keyDaysLeft(env, now * 1000);
   const text = [
@@ -41,7 +44,7 @@ export async function weeklyMail(env: Env, now: number, habitat: Habitat = habit
   ].join('\n');
   const a = w ? `閲覧${w.views}回` : '取得できず';
   const b = h && h.bought !== null ? `購入${h.bought}件` : '取得できず';
-  return { subject: `【週次レポート】幹事ワリカン ${a}、いもむし ${b}、アフィリ動画 ${v?.subject ?? '取得できず'}`, text, errors };
+  return { subject: `【週次レポート】幹事ワリカン ${a}、いもむし ${b}、アフィリ動画 ${v?.subject ?? '取得できず'}`, text, errors, hold };
 }
 
 export type WeeklyResult = 'sent' | 'already' | 'not_due' | 'disabled' | 'failed';
@@ -74,7 +77,7 @@ async function run(env: Env, now: number, failed: (why: string) => Promise<Weekl
   // 失敗の直後は繰り返さない(外から何度も呼ばれても、送信サービスやストアへ連続でつながない)
   if ((await last('weekly_fail')) > now - 5 * 60) return 'failed';
   const m = await weeklyMail(env, now, habitat, wait, video);
-  if (m.errors.length && now - slot < PARTIAL) return failed(m.errors.join(' / '));
+  if (now - slot < m.hold) return failed(m.errors.join(' / '));
   // 「今週分」の印を1文で付ける(同時に呼ばれても、印を付けられた1回だけが送る)
   // 印には自分の番号を入れ、取り消すときは自分の印だけを消す(同時に動いた別の回の印を消すと、二重に届くため)
   const id = crypto.randomUUID();

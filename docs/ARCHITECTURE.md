@@ -31,7 +31,7 @@ Astro 7 の静的サイト(`dist/` を Cloudflare Pages で配信)+ Pages Functi
 Cloudflare Pages には定期実行がないため、小さな Worker `kanji-warikan-weekly`(workers/weekly-mail、`0,10,20,30,40,50 0 * * FRI` UTC)が `/api/weekly` を呼ぶ。1回目で送り、残りは失敗時のやり直し(送信済みなら何もしない)。予備は Healthcheck。
 本文は functions/_lib/weekly.ts が作り、「幹事ワリカン」(report.ts)・「いもむし」(habitat.ts)・「アフィリ動画」(video.ts)を分けて載せる。取得に失敗したら1回の中で最大4回読み直し、それでも欠けたら送らずに次の回でやり直す。9:50 の回になっても欠けているときだけ、「取得できませんでした。」と書いて取れた分を送る。失敗の理由は logs の weekly_fail に残る(管理画面「ログ」)。
 いもむしの数字は、いもむしのDB(HABITAT_DB、読むだけ)と Chrome ウェブストアの公開ページから取る。いもむし側の licenses・activations の列を変えるときは habitat.ts も直す。
-アフィリ動画の欄は、別のシステムが毎日更新する公開JSON(`generated_at`・`subject`・`text`)を読むだけ。型と長さ(本文2,000字・件名40字)を確かめ、48時間より古ければ更新が止まっていることを先頭に出す。
+アフィリ動画の欄は、別のシステムが毎日更新する公開JSON(`generated_at`・`subject`・`text`)を読むだけ。型と長さ(本文2,000字・件名40字)を確かめ、48時間より古ければ更新が止まっていることを先頭に出す。この欄だけが欠けたときは9:20の回で切り上げ、取れた分を送る。
 Worker の反映は手動: `cd workers/weekly-mail && npx wrangler@4 deploy`。
 
 ## DB(migrations/)
