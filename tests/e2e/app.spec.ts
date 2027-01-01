@@ -398,7 +398,7 @@ test('検索と広告の対象: 日本語の中身のあるページだけ', asy
     expect(res.status(), l).toBe(200);
     expect(await res.text(), l).not.toContain('content="noindex"');
   }
-  for (const p of ['/account/', '/en/', '/th/', '/en/column/keisha-warikan/', '/contact/', '/privacy/', '/terms/'])
+  for (const p of ['/account/', '/en/', '/th/', '/en/column/keisha-warikan/', '/column/', '/about/', '/contact/', '/privacy/', '/terms/'])
     expect(await (await request.get(p)).text(), p).not.toContain('adsbygoogle.js');
 });
 
