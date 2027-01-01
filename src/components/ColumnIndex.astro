@@ -5,7 +5,7 @@ import { localePath, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const u = uiOf(lang);
 ---
-<Base title={`${u.idxTitle}｜${u.brand}`} description={u.idxDesc} path="/column/" lang={lang} wide>
+<Base title={`${u.idxTitle}｜${u.brand}`} description={u.idxDesc} path="/column/" lang={lang} wide noads>
 <article class="doc column">
 <h1>{u.idxTitle}</h1>
 <p class="sub-lead">{u.idxLead}</p>
