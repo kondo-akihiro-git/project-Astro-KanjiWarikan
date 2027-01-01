@@ -3,6 +3,7 @@ import { keyDaysLeft, mailEnabled, sendMail } from './mail';
 import { FAILED, habitatReport, retry } from './habitat';
 import type { Wait } from './habitat';
 import { weeklyReport } from './report';
+import { LINE, clip } from './text';
 import { videoReport } from './video';
 
 // 週次の分析メール。毎週金曜 9:00(日本時間 = 金曜 0:00 UTC)に1通だけ送る。
@@ -35,17 +36,21 @@ export async function weeklyMail(env: Env, now: number, habitat: Habitat = habit
   const md = (sec: number) => { const d = new Date((sec + 9 * HOUR) * 1000); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
   const left = keyDaysLeft(env, now * 1000);
   const text = [
-    '週次レポート', `${md(now - WEEK)}から${md(now)}までの様子です。`,
+    '週次レポート', `${md(now - WEEK)}〜${md(now)}`,
     // 期限が切れるとメール自体が止まるので、近いときだけここで知らせる(単独の警告メールは送らない)
-    ...(left !== null && left <= 30 ? [`メール送信用の鍵の期限まで、あと${left}日です。`] : []),
-    '', '【幹事ワリカン】', w?.text ?? FAILED,
-    '', '【いもむし】', h?.text ?? FAILED,
-    '', '【アフィリ動画】', v?.text ?? FAILED,
+    ...(left !== null && left <= 30 ? [`送信用の鍵の期限:あと${left}日`] : []),
+    LINE, '【幹事ワリカン】', w?.text ?? FAILED,
+    LINE, '【いもむし】', h?.text ?? FAILED,
+    LINE, '【アフィリ動画】', v ? videoLines(v.text) : FAILED,
   ].join('\n');
-  const a = w ? `閲覧${w.views}回` : '取得できず';
-  const b = h && h.bought !== null ? `購入${h.bought}件` : '取得できず';
-  return { subject: `【週次レポート】幹事ワリカン ${a}、いもむし ${b}、アフィリ動画 ${v?.subject ?? '取得できず'}`, text, errors, hold };
+  return { subject: '週次レポート', text, errors, hold };
 }
+
+/** アフィリ動画の欄は別の仕組みが作る文章。1文ずつ改行し、確認先の案内は落として、長い行は省略する */
+const videoLines = (text: string) => text.split(/\n|(?<=。)/)
+  .map((l) => l.trim().replace(/。$/, ''))
+  .filter((l) => l && !/収益は|systeme|次の通り/i.test(l))
+  .map((l) => clip(l)).join('\n');
 
 export type WeeklyResult = 'sent' | 'already' | 'not_due' | 'disabled' | 'failed';
 /**

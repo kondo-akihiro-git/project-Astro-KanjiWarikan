@@ -113,7 +113,7 @@ describe('メールの健康状態', () => {
 });
 
 describe('週次レポートの本文', () => {
-  it('短い日本語の文で、記号の羅列を使わない', async () => {
+  it('項目ごとの短い行で、内部名と管理画面のリンクを出さない', async () => {
     const { weeklyReport } = await import('../../functions/_lib/report');
     const rows = (q: string) => (/GROUP BY path/.test(q) ? [{ k: '/', n: 300 }, { k: '/faq/', n: 20 }] : []);
     const DB = { prepare: (q: string) => ({ bind: (...v: unknown[]) => ({
@@ -121,9 +121,8 @@ describe('週次レポートの本文', () => {
       all: async () => ({ results: rows(q) }),
     }) }) };
     const r = await weeklyReport({ DB: DB as never }, 1_800_000_000);
-    expect(r.text).toContain('閲覧は424回、22台でした。');
-    expect(r.text).toContain('/が300回、/faq/が20回。');
-    expect(r.text).toContain('https://kanji-warikan.pages.dev/admin/');
-    expect(r.text).not.toMatch(/AdSense|\s\/\s|[(（]|・|■/);
+    expect(r.text).toContain('サイト閲覧:424回(22台)');
+    expect(r.text).toContain(' 1. 割り勘の計算画面:300回\n 2. よくある質問:20回');
+    expect(r.text).not.toMatch(/admin|気づき|前週と同じ|■|自分の端末/);
   });
 });
