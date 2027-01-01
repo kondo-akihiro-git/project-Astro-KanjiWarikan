@@ -1,9 +1,44 @@
 import type { Env } from './types';
+import { advice, clip, delta } from './text';
+import type { Advice } from './text';
+import { ARTICLES_JA } from '../../src/features/column/articles.ja';
+import { JA_B1 } from '../../src/features/column/b1/ja';
+import { JA_B3 } from '../../src/features/column/b3/ja';
+import { JA_B4 } from '../../src/features/column/b4/ja';
 
 // 週次メールの「幹事ワリカン」の欄と、管理画面のまとめ。数字は「集計から外した端末」を含まない(measure.ts / track.ts)。
 const DAY = 86400;
 const jst = (sec: number) => new Date((sec + 9 * 3600) * 1000).toISOString().slice(0, 10);
 interface Row { n: number; d: number }
+
+const COLUMN_TITLES = new Map([...ARTICLES_JA, ...JA_B1, ...JA_B3, ...JA_B4].map((a) => [a.slug, a.title.split(/[｜?？]/)[0]!]));
+const PAGES: Record<string, string> = {
+  '/': '割り勘の計算画面', '/about/': 'サイトの説明', '/faq/': 'よくある質問', '/contact/': 'お問い合わせ',
+  '/privacy/': '個人情報の扱い', '/terms/': '利用規約', '/account/': 'アカウント', '/guide/': '使い方ガイド',
+  '/guide/calculation/': '計算方法の解説', '/guide/tips/': '幹事のコツ', '/column/': 'コラム一覧',
+};
+/** 内部のアドレスを、読んで分かる名前にする */
+export function pageName(path: string): string {
+  const p = path.endsWith('/') ? path : `${path}/`;
+  const lang = /^\/(en|zh|ko)(?=\/)/.exec(p)?.[1];
+  const base = lang ? p.slice(lang.length + 1) : p;
+  const name = PAGES[base] ?? (base.startsWith('/column/') ? `記事「${COLUMN_TITLES.get(base.split('/')[2]!) ?? '解説記事'}」` : 'その他のページ');
+  return lang ? `${{ en: '英語', zh: '中国語', ko: '韓国語' }[lang as 'en' | 'zh' | 'ko']}版 ${name}` : name;
+}
+export function refName(k: string): string {
+  if (k === '直接・ブックマーク・アプリ内') return '直接アクセス';
+  if (/(^|\.)google\./.test(k)) return 'Google検索';
+  if (/(^|\.)bing\./.test(k)) return 'Bing検索';
+  if (/(^|\.)yahoo\./.test(k)) return 'Yahoo検索';
+  if (/(^|\.)duckduckgo\./.test(k)) return 'DuckDuckGo検索';
+  if (k.includes('kanji-warikan')) return 'サイト内の移動';
+  return k;
+}
+export function countryName(code: string): string {
+  if (code === 'US') return 'アメリカ';
+  if (!/^[A-Z]{2}$/.test(code)) return '不明';
+  return new Intl.DisplayNames(['ja'], { type: 'region' }).of(code) ?? '不明';
+}
 
 async function count(env: Env, type: string, from: number, to: number): Promise<Row> {
   const r = await env.DB.prepare('SELECT COUNT(*) AS n, COUNT(DISTINCT anon) AS d FROM logs WHERE type = ? AND at >= ? AND at < ?')
@@ -34,46 +69,36 @@ export async function weeklyReport(env: Env, now = Math.floor(Date.now() / 1000)
   const ctry = await top("SELECT COALESCE(country,'不明') AS k, COUNT(*) AS n FROM reqlog WHERE at >= ? GROUP BY k ORDER BY n DESC LIMIT 5");
   const e5 = (await env.DB.prepare('SELECT COUNT(*) AS n FROM reqlog WHERE at >= ? AND status >= 500').bind(w0).first<{ n: number }>())?.n ?? 0;
 
-  // 数字から言える気づき(簡単なルール)。くわしい分析は Claude に「週次レポートを分析して」と頼む
-  const hints: string[] = [];
+  // 分析と次の打ち手(簡単なルール)。急ぐものから並べる
+  const found: Advice[] = [];
   const fromSearch = refs.filter((r) => /google|bing|yahoo|duckduckgo/.test(r.k)).reduce((a, r) => a + r.n, 0);
-  if (v.d < 10) hints.push('閲覧はまだ少なめ。SNSや知人への紹介が近道');
-  if (v.n > 0 && fromSearch === 0) hints.push('検索からの流入なし。Search Consoleを確認');
-  if (v.d >= 10 && c.d / v.d < 0.3) hints.push('計算まで進む人が3割未満。入力欄を見直す');
-  if (c.d >= 10 && reg.n === 0) hints.push('登録がまだ0人。記録の便利さを伝える');
-  if (e5 > 0) hints.push(`サイトのエラー${e5}回。「アクセス」タブを確認`);
-  if (!hints.length) hints.push('大きな問題はありません');
+  if (e5 > 0) found.push({ why: `サーバーエラー${e5}回`, todo: 'ログを調べて直す' });
+  if (v.n > 0 && fromSearch === 0) found.push({ why: '検索から来た人がいない', todo: '検索への登録状況を確認' });
+  if (v.d < 10) found.push({ why: '閲覧がまだ少ない', todo: '検索向けの記事を増やす' });
+  if (v.d >= 10 && c.d / v.d < 0.3) found.push({ why: '計算する人が3割未満', todo: '入力欄を簡単にする' });
+  if (c.d >= 10 && reg.n === 0) found.push({ why: '新規登録が0人', todo: '登録の利点を画面に出す' });
+  const hints = found.length ? found.map((a) => `${a.why}→${a.todo}`) : ['大きな問題はありません'];
 
-  // メール本文の欄(スマホで折り返さず1画面に収まる短い文。記号はなるべく使わない)
-  const change = (a: number, b: number, unit: string) => (a === b ? '前週と同じです' : a > b ? `前週より${a - b}${unit}増えました` : `前週より${b - a}${unit}減りました`);
-  const top3 = (l: Array<{ k: string; n: number }>) => (l.length ? l.slice(0, 3).map((x) => `${x.k}が${x.n}回`).join('、') : 'まだありません');
+  const top3 = (title: string, l: Array<{ k: string; n: number }>, name: (k: string) => string) => {
+    const m = new Map<string, number>();
+    for (const x of l) m.set(name(x.k), (m.get(name(x.k)) ?? 0) + x.n);
+    const rows = [...m].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return [title, ...(rows.length ? rows.map(([k, n], i) => ` ${i + 1}. ${k}:${n}回`) : [' まだなし'])];
+  };
+  const dev = (k: string) => devs.find((d) => d.k === k)?.n ?? 0;
   const text = [
-    '自分の端末は数えていません。',
-    `閲覧は${v.n}回、${v.d}台でした。`,
-    `${change(v.d, vp.d, '台')}。`,
-    `計算は${c.n}回、${c.d}台でした。`,
-    `${change(c.d, cp.d, '台')}。`,
-    `新規登録は${reg.n}人でした。`,
-    `${change(reg.n, regp.n, '人')}。`,
-    `記録は${sv.n}件でした。`,
-    `リンクのクリックは${cl.n}回でした。`,
-    `サイトのエラーは${e5}回でした。`,
-    '',
-    'よく見られたページは次の通りです。',
-    `${top3(pages)}。`,
-    '来た元は次の通りです。',
-    `${top3(refs)}。`,
-    '端末は次の通りです。',
-    `${top3(devs)}。`,
-    'アクセスの多い国と地域は次の通りです。',
-    `${top3(ctry)}。`,
-    '',
-    '気づき',
-    ...hints.map((h) => h.replace(/。$/, '') + '。'),
-    '',
-    '管理画面はこちらです。',
-    'https://kanji-warikan.pages.dev/admin/',
-  ].join('\n');
+    `システム状態:${e5 ? `エラー${e5}回` : '問題なし'}`,
+    `サイト閲覧:${v.n}回(${v.d}台)${delta(v.n, vp.n)}`,
+    `割り勘の計算:${c.n}回(${c.d}台)${delta(c.n, cp.n)}`,
+    `新規登録:${reg.n}人${delta(reg.n, regp.n)}`,
+    `保存された飲み会:${sv.n}件`,
+    `リンクのクリック:${cl.n}回`,
+    ...top3('よく見られたページ', pages, pageName),
+    ...top3('どこから来たか', refs, refName),
+    `端末:スマホ${dev('スマホ')}回/PC${dev('PC')}回`,
+    ...top3('アクセス元の国', ctry, countryName),
+    ...advice(found),
+  ].map((l) => clip(l)).join('\n');
   return {
     text, views: v.n, calcs: c.n, hints, range: `${jst(now - 7 * DAY)}〜${jst(now)}`,
     key: [

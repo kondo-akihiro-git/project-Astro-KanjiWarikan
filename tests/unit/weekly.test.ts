@@ -92,7 +92,7 @@ describe('一時的な失敗(2026-12-25 に割り勘の欄が欠けた件)', () 
     const e = env();
     add(e);
     expect(await send({ ...e, DB: flaky(e.DB, 3, COUNTS) }, FRI9)).toBe('sent');
-    expect(sent[0].textContent).toContain('閲覧は1回、1台');
+    expect(sent[0].textContent).toContain('サイト閲覧:1回(1台)');
     expect(sent[0].textContent).not.toContain('取得できませんでした');
   });
   it('読み直しても欠けるときは送らず、理由を残し、10分後にそろった内容を1通送る', async () => {
@@ -105,7 +105,7 @@ describe('一時的な失敗(2026-12-25 に割り勘の欄が欠けた件)', () 
     expect(await send(e, FRI9 + 600)).toBe('sent');
     expect(await send(e, FRI9 + 1200)).toBe('already');
     expect(sent).toHaveLength(1);
-    expect(sent[0].textContent).toContain('閲覧は1回');
+    expect(sent[0].textContent).toContain('サイト閲覧:1回');
   });
   it('DB全体が止まっても、印だけが残って送り漏れることはない', async () => {
     const sent = mockMail();
@@ -131,33 +131,33 @@ describe('一時的な失敗(2026-12-25 に割り勘の欄が欠けた件)', () 
     const e = { ...env(), HABITAT_DB: undefined };
     expect(await send(e, FRI9 + 40 * 60)).toBe('failed');
     expect(await send(e, FRI9 + 50 * 60)).toBe('sent');
-    expect(sent[0].textContent).toContain('購入と利用の数は取得できませんでした。');
+    expect(sent[0].textContent).toContain('購入と利用:取得できず');
   });
 });
 
 describe('本文', () => {
   it('両アプリの内容が見出しを分けて入り、「届かなくなったら」の案内がない', async () => {
     const m = await mail(env(), FRI9);
-    expect(m.text).toContain('12月18日から12月25日まで');
+    expect(m.text).toContain('12月18日〜12月25日');
     expect(m.text.indexOf('【幹事ワリカン】')).toBeLessThan(m.text.indexOf('【いもむし】'));
-    expect(m.text).toContain('閲覧は0回');
-    expect(m.text).toContain('有料版の購入は0件');
+    expect(m.text).toContain('サイト閲覧:0回');
+    expect(m.text).toContain('有料版の購入:0件');
     expect(m.text).not.toMatch(/届かなくなったら|取得できませんでした|鍵の期限/);
   });
   it('いもむし側が失敗しても、幹事ワリカンは載る', async () => {
     const m = await weeklyMail({ ...env(), HABITAT_DB: undefined }, FRI9, (e, n) => habitatReport(e, n, async () => { throw new Error('x'); }, wait), wait, vid);
-    expect(m.text).toContain('閲覧は0回');
-    expect(m.text).toContain('購入と利用の数は取得できませんでした。');
-    expect(m.text).toContain('利用者数と評価は取得できませんでした。');
-    expect(m.subject).toContain('いもむし 取得できず');
+    expect(m.text).toContain('サイト閲覧:0回');
+    expect(m.text).toContain('購入と利用:取得できず');
+    expect(m.text).toContain('利用者と評価:取得できず');
+    expect(m.subject).toBe('週次レポート');
   });
   it('幹事ワリカン側が失敗しても、いもむしは載る', async () => {
     const m = await mail({ ...env(), DB: d1('') }, FRI9);
     expect(m.text).toContain('【幹事ワリカン】\n取得できませんでした。');
-    expect(m.text).toContain('有料版の購入は0件');
+    expect(m.text).toContain('有料版の購入:0件');
   });
   it('鍵の期限が近いときだけ、本文で知らせる', async () => {
-    expect((await mail({ ...env(), MAIL_KEY_EXPIRES: '2027-01-04' }, FRI9)).text).toContain('期限まで、あと9日');
+    expect((await mail({ ...env(), MAIL_KEY_EXPIRES: '2027-01-04' }, FRI9)).text).toContain('鍵の期限:あと9日');
   });
 });
 
@@ -171,9 +171,9 @@ describe('いもむしの数字', () => {
     add('cs_live_a', 1); add('cs_live_b', 2, 'revoked'); add('cs_live_c', 10); add('cs_test_d', 1); add('owner-x', 1);
     const r = await habitatReport(e, FRI9, store);
     expect(r.bought).toBe(2);
-    expect(r.text).toContain('前週より1件増えました');
-    expect(r.text).toContain('合計は3件、うち返金は1件');
-    expect(r.text).toContain('使い始めたのは2台');
+    expect(r.text).toContain('有料版の購入:2件 前週+1');
+    expect(r.text).toContain('購入の累計:3件(返金1件)');
+    expect(r.text).toContain('有料版の利用開始:2台');
   });
   it('ストアのページから、自分の拡張の数字だけを読む', () => {
     const page = (u: string) => `<h1>いもむし</h1>${u}<h2>5 点満点で 4.3<div></div></h2><div>バージョン</div><div>0.4.0</div><h2>関連アイテム</h2><span>99</span><span>ユーザー</span>`;
@@ -188,8 +188,8 @@ describe('アフィリ動画の欄', () => {
   const body = (o: object = {}) => JSON.stringify({ generated_at: '2026-12-24T11:00:00+00:00', subject: '再生123回', text: '動画は3本でした。\n再生は123回です。', ...o });
   it('いもむしの後に載り、件名の末尾にも付く', async () => {
     const m = await mail(env(), FRI9);
-    expect(m.text.indexOf('【いもむし】')).toBeLessThan(m.text.indexOf('【アフィリ動画】\n動画は3本でした。'));
-    expect(m.subject).toMatch(/、いもむし 購入0件、アフィリ動画 再生123回$/);
+    expect(m.text.indexOf('【いもむし】')).toBeLessThan(m.text.indexOf('【アフィリ動画】\n動画は3本でした'));
+    expect(m.subject).toBe('週次レポート');
     expect(m.errors).toEqual([]);
   });
   it('48時間より古いときだけ、更新が止まっていると先頭に出す', () => {
@@ -223,10 +223,10 @@ describe('アフィリ動画の欄', () => {
       const e = env();
       expect([await at(e, 0), await at(e, 10), await at(e, 20), await at(e, 30)]).toEqual(['failed', 'failed', 'sent', 'already']);
       expect(sent).toHaveLength(1);
-      expect(sent[0].textContent).toContain('閲覧は0回');
-      expect(sent[0].textContent).toContain('有料版の購入は0件');
+      expect(sent[0].textContent).toContain('サイト閲覧:0回');
+      expect(sent[0].textContent).toContain('有料版の購入:0件');
       expect(sent[0].textContent).toContain('【アフィリ動画】\n取得できませんでした。');
-      expect(sent[0].subject).toMatch(/、アフィリ動画 取得できず$/);
+      expect(sent[0].subject).toBe('週次レポート');
     });
     it('9:20の送信自体が失敗しても、9:30にやり直して届く', async () => {
       const e = env();

@@ -1,4 +1,6 @@
 import type { Env } from './types';
+import { advice, clip, delta } from './text';
+import type { Advice } from './text';
 
 // 週次メールの「いもむし」(拡張機能)の欄。読むだけで、いもむし側のデータは書き換えない。
 // 数字の元: いもむしのDB(HABITAT_DB。licenses・activations の時刻はミリ秒)と、Chrome ウェブストアの公開ページ
@@ -48,31 +50,28 @@ async function sales(env: Env, now: number): Promise<Sales> {
   return { ...l, ...a };
 }
 
-const change = (a: number, b: number, unit: string) => (a === b ? '前週と同じです' : a > b ? `前週より${a - b}${unit}増えました` : `前週より${b - a}${unit}減りました`);
-
 /** いもむしの欄。購入とストアは別々に読み、片方が失敗してももう片方は載せる */
 export async function habitatReport(env: Env, now: number, store: () => Promise<Store> = fetchStore, wait?: Wait): Promise<{ text: string; bought: number | null; errors: string[] }> {
   const errors: string[] = [];
   const miss = (what: string) => (e: unknown) => { errors.push(`${what}: ${String(e)}`); return null; };
   const [s, p] = await Promise.all([retry(() => sales(env, now), wait).catch(miss('いもむしDB')), retry(store, wait).catch(miss('ストア'))]);
-  const out: string[] = [];
-  const hints: string[] = [];
+  const out = [`システム状態:${s && p ? '問題なし' : '一部取得できず'}`];
+  const found: Advice[] = [];
   if (s) {
-    out.push(`有料版の購入は${s.bought}件でした。`, `${change(s.bought, s.before, '件')}。`,
-      `購入の合計は${s.total}件、うち返金は${s.refunded}件です。`,
-      `有料版を新しく使い始めたのは${s.devices}台でした。`, `${change(s.devices, s.devicesBefore, '台')}。`);
-    if (s.bought > s.before) hints.push('購入が前週より増えています');
-    if (s.total === 0) hints.push('有料版の購入はまだありません');
-    if (s.bought > s.devices) hints.push('買ったのに使い始めていない人がいるかもしれません。購入後の案内を確認');
-  } else out.push(`購入と利用の数は${FAILED}`);
+    out.push(`有料版の購入:${s.bought}件${delta(s.bought, s.before)}`,
+      `購入の累計:${s.total}件(返金${s.refunded}件)`,
+      `有料版の利用開始:${s.devices}台${delta(s.devices, s.devicesBefore)}`);
+    if (s.bought > s.devices) found.push({ why: '購入後に未使用の人あり', todo: '購入後の案内を見直す' });
+    if (s.total === 0) found.push({ why: '有料版の購入がまだない', todo: '有料版の利点を画面に出す' });
+    if (s.bought > s.before) found.push({ why: '購入が前週より増加', todo: 'このまま様子を見る' });
+  } else out.push('購入と利用:取得できず');
   if (p) {
-    out.push(p.users ? `ストアの利用者数は${p.users}人です。` : 'ストアの利用者数は、まだ表示されていません。',
-      Number(p.rating) > 0 ? `ストアの評価は5点満点で${p.rating}です。` : 'ストアの評価は、まだありません。',
-      `公開中の版は${p.version}です。`);
-    if (!p.users) hints.push('利用者がまだ少なめ。ストアの説明と画像を見直す');
-    else if (!(Number(p.rating) > 0)) hints.push('ストアの評価がまだありません');
-  } else out.push(`ストアの利用者数と評価は${FAILED}`);
-  if (s || p) out.push('', '気づき', ...(hints.length ? hints : ['大きな問題はありません']).map((h) => `${h}。`));
-  out.push('', 'ストアのページはこちらです。', STORE_URL.replace('?hl=ja', ''));
-  return { text: out.join('\n'), bought: s ? s.bought : null, errors };
+    out.push(`拡張の利用者:${p.users ? `${p.users}人` : '表示なし'}`,
+      `ストア評価:${Number(p.rating) > 0 ? `5点中${p.rating}` : 'まだなし'}`,
+      `公開中の版:${p.version}`);
+    if (!p.users) found.push({ why: '利用者がまだ少ない', todo: 'ストアの説明と画像を直す' });
+    else if (!(Number(p.rating) > 0)) found.push({ why: 'ストアの評価がまだない', todo: '使いやすさを改善する' });
+  } else out.push('利用者と評価:取得できず');
+  if (s || p) out.push(...advice(found));
+  return { text: out.map((l) => clip(l)).join('\n'), bought: s ? s.bought : null, errors };
 }
